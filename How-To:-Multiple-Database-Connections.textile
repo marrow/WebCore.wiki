@@ -1,0 +1,14 @@
+This will need to be elaborated upon, but basically you pass the following in as @config@ or specify the following in your application's INI:
+
+<pre><code>db.connections = local, legacy
+
+db.local.engine = sqlalchemy
+db.local.model = hosting.model
+db.local.session = hosting.model:session
+db.local.sqlalchemy.url = mysql://hosting:hosting@lucifer.local/hosting
+
+db.legacy.engine = sqlsoup
+db.legacy.model = hosting.model.legacy
+# db.legacy.session = ... # defaults to db.X.model + ':session'
+db.local.sqlsoup..url = mysql://legacy:legacy@lucifer.local/legacy
+</code></pre>
