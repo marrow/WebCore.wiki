@@ -41,4 +41,4 @@ fn1. The dispatcher has been re-written since this benchmark was run. Results ar
 
 fn2. Only 1000 requests were performed.
 
-fn3. TurboGears performed so poorly due to a file I/O bug in the internationalization code. Other users report 300-400 requests per second. The TurboGears tests will be re-run on a comparable system.
+fn3. TurboGears performed so poorly due to a file I/O bug in the internationalization code. Other users report 300-400 requests per second. The TurboGears tests will be re-run on a comparable system not effected by this issue.
