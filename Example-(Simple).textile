@@ -3,24 +3,31 @@ The following is a very simple example of the framework using a single Python sc
 h2. The Code
 
 <pre><code>#!/usr/bin/env python2.5
+# encoding: utf-8
 
 import logging
-from paste                              import httpserver
-from web.core                           import Application, Controller, request, response
+
+from paste import httpserver
+from web.core import Application, Controller
+
+
+log = logging.getLogger(__name__)
+
 
 
 class RootController(Controller):
     def index(self):
-        return 'Hello world!'
+        log.info("Root controller checking in.")
+        return "Hello world!"
 
     def hello(self, name):
         return "Hello, %(name)s!" % dict(name=name)
 
 
-app = Application.factory(root=RootController, debug=True)
-
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
+
+    app = Application.factory(root=RootController, debug=True)
     httpserver.serve(app, host='127.0.0.1', port='8080')
 </code></pre>
 
