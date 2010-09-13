@@ -19,3 +19,9 @@ h2. What are YAPWF's core features?
 * *Simple installation with few dependancies.* A full stack (sessions, caching, templating, etc.) installs just 10 packages, a light-weight installation installs just 6.
 
 * *Production quality components.* YAPWF is built on top of Paste and WebOb, two of the most widely deployed components for the creation of web frameworks in Python.
+
+h2. 1.0 Release Roadmap
+
+The following is the graphical representation of everything that should be present in the first major release version:
+
+!http://web9.twitpic.com/img/31909466-e4dc7e8f32b6e8f041197ac80440bcdd.4abbfdda-scaled.png!:http://twitpic.com/izxi2
