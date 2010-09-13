@@ -2,8 +2,7 @@ The following is a very simple example of the framework using a single Python sc
 
 h2. The Code
 
-<pre><code>
-#!/usr/bin/env python2.5
+<pre><code>#!/usr/bin/env python2.5
 
 import logging
 from paste                              import httpserver
