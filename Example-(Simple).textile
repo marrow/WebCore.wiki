@@ -37,3 +37,7 @@ Replace Name with the name of your choice.
 h3. Expected Result
 
 The first URL will result in the standard "Hello world!" message familiar to all programmers with formal (or informal) training.  The second and third are an example of calling a method with an argument, simple variable substitution, and will return the phrase "Hello, " followed by the name of your choice and an exclamation mark.
+
+h2. See Also
+
+For a more complicated example, see [[Example (Templating)]], or for an example of how to use Paste Deploy INI files, see [[Example (Paste Deploy)]].
