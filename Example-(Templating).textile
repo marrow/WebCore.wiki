@@ -14,7 +14,8 @@ h3. sample.py
 
 <pre><code>#!/usr/bin/env python2.5
 
-import logging, datetime
+import                                  logging
+from datetime                           import datetime
 from paste                              import httpserver
 from web.core                           import Application, Controller, request, response
 
@@ -43,7 +44,7 @@ h3. now.html
 
 h2. Usage
 
-Download and install YAPWF, save a copy of this script somewhere and run Python over it.  You can now access the following URL:
+Download and install YAPWF, save a copy of this script somewhere, recreate the directory structure, touch the <code>__init__.py</code> file, save the HTML file, and run Python over the script.  You can now access the following URL:
 
 * "http://localhost:8080/":http://localhost:8080/
 
