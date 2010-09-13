@@ -16,8 +16,8 @@ h2. The Results
 |Tornado         |TornadoServer/0.1       |1            |1725 |77% |(1821, 1381, 1975)  |
 |YAPWF[1]        |PasteWSGIServer/0.5     |1            |1370 |61% |(1384, 1345, 1381)  |
 |Django          |WSGIServer/0.1          |1            |829  |37% |(897, 697, 892)     |
+|TurboGears[2]   |PasteWSGIServer/0.5     |1            |44[3]   |2%  |(36, 47, 49)        |
 |Web.py[2]       |CherryPy/3.1.2          |1            |243  |11% |(243, 260, 226)     |
-|TurboGears[2][3]|PasteWSGIServer/0.5     |1            |44   |2%  |(36, 47, 49)        |
 |Pylons[2]       |                        |             |TBD  |    |                    |
 |CherryPy[2]     |                        |             |TBD  |    |                    |
 |*Framework*     |*Server*                |*Concurrency*|*R/S*|*%* |*Individual Results*|
@@ -25,8 +25,8 @@ h2. The Results
 |Tornado         |TornadoServer/0.1       |2            |2167 |64% |(2438, 2404, 1661)  |
 |YAPWF[1]        |PasteWSGIServer/0.5     |2            |1320 |39% |(1303, 1301, 1358)  |
 |Django          |WSGIServer/0.1          |2            |1032 |30% |(1038, 1022, 1037)  |
+|TurboGears[2]     |PasteWSGIServer/0.5     |2            |55[3]   |2%  |(43, 58, 64)        |
 |Web.py[2]         |CherryPy/3.1.2          |2            |232  |7%  |(241, 232, 223)     |
-|TurboGears[2]     |PasteWSGIServer/0.5     |2            |55   |2%  |(43, 58, 64)        |
 |Pylons[2]       |                        |             |TBD  |    |                    |
 |CherryPy[2]     |                        |             |TBD  |    |                    |
 |*Framework*     |*Server*                |*Concurrency*|*R/S*|*%* |*Individual Results*|
@@ -35,7 +35,7 @@ h2. The Results
 |YAPWF[1]        |PasteWSGIServer/0.5     |5            |1255 |37% |(1252, 1259, 1255)  |
 |Django          |WSGIServer/0.1          |5            |986  |29% |(972, 988, 997)     |
 |Web.py[2]       |CherryPy/3.1.2          |5            |217  |6%  |(219, 218, 215)     |
-|TurboGears[2][3]|PasteWSGIServer/0.5     |5            |92   |3%  |(99, 96, 82)        |
+|TurboGears[2]|PasteWSGIServer/0.5     |5            |92[3]   |3%  |(99, 96, 82)        |
 |Pylons[2]       |                        |             |TBD  |    |                    |
 |CherryPy[2]     |                        |             |TBD  |    |                    |
 |*Framework*     |*Server*                |*Concurrency*|*R/S*|*%* |*Individual Results*|
