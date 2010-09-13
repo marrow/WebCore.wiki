@@ -10,6 +10,8 @@ Lines of code were calculated using:
 
 <pre><code>find . -iname \*.py -exec cat {} \; | wc -l</code></pre>
 
+ZIPped .egg packages were extracted first.
+
 h2. The Results
 
 |*Framework*          |*Packages*               |*LOC*  |*Dependencies (Installation Order)*                                |*Min. App. (Files)*|*Min. App (LOC)*|
