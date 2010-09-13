@@ -21,7 +21,7 @@ The requests per second were calculated as the average of three passes of:
 |*Framework*     |*Server*                |*NCR*|*R/S*|*%* |*Individual Results*|
 |PHP 5.3.0       |Apache/2.2.11           |2    |3384 |100%|(3376, 3394, 3381)  |
 |Tornado         |TornadoServer/0.1       |2    |2167 | 64%|(2438, 2404, 1661)  |
-|YAPWF           |PasteWSGIServer/0.5     |2    |1320 | 39%|(1303, 1301, 1358)  |
+|YAPWF[1]        |PasteWSGIServer/0.5     |2    |1320 | 39%|(1303, 1301, 1358)  |
 |Django          |WSGIServer/0.1          |2    |1032 | 30%|(1038, 1022, 1037)  |
 |Web.py*         |CherryPy/3.1.2          |2    | 232 |  7%|( 241,  232,  223)  |
 |TurboGears*     |PasteWSGIServer/0.5     |2    |  55 |  2%|(  43,   58,   64)  |
@@ -30,7 +30,7 @@ The requests per second were calculated as the average of three passes of:
 |*Framework*     |*Server*                |*NCR*|*R/S*|*%* |*Individual Results*|
 |PHP 5.3.0       |Apache/2.2.11           |5    |3390 |100%|(3359, 3204, 3608)  |
 |Tornado         |TornadoServer/0.1       |5    |2372 | 70%|(1745, 2660, 2712)  |
-|YAPWF           |PasteWSGIServer/0.5     |5    |1255 | 37%|(1252, 1259, 1255)  |
+|YAPWF[1]        |PasteWSGIServer/0.5     |5    |1255 | 37%|(1252, 1259, 1255)  |
 |Django          |WSGIServer/0.1          |5    | 986 | 29%|( 972,  988,  997)  |
 |Web.py[2]       |CherryPy/3.1.2          |5    | 217 |  6%|( 219,  218,  215)  |
 |TurboGears[2][3]|PasteWSGIServer/0.5     |5    |  92 |  3%|(  99,   96,   82)  |
