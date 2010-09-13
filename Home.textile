@@ -24,4 +24,4 @@ h2. 1.0 Release Roadmap
 
 The following is the graphical representation of everything that should be present in the first major release version:
 
-!http://web9.twitpic.com/img/31909466-e4dc7e8f32b6e8f041197ac80440bcdd.4abbfdda-scaled.png!:http://twitpic.com/izxi2
+!http://s3.yapwf.org/images/yapwf-1.0-roadmap-sm.png!:http://twitpic.com/izxi2
