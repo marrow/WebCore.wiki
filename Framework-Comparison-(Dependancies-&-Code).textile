@@ -12,18 +12,20 @@ Lines of code were calculated using:
 
 h2. The Results
 
-|*Framework*          |*Packages*               |*LOC*  |*Dependencies (Installation Order)*                                |
-|Tornado              |1                        |TBD    |Tornado                                                            |
-|Django               |1                        |TBD    |Django                                                             |
-|Web.py               |1                        |TBD    |Web.py                                                             |
-|CherryPy             |1                        |TBD    |CherryPy|
-|WebCore (Basic)        |6                        |49,704    |WebCore, WebOb, PasteDeploy, PasteScript, Paste, alacarte            |
-|WebCore (Full Stack)[1]|10                       |TBD    |_As per basic, and:_ Genshi, Beaker, SQLAlchemy, simplejson        |
-|Pylons[2]            |17                       |134,708    |Pylons, Tempita, WebTest, WebError, WebOb, Mako, simplejson, FormEncode, PasteScript, Paste, Beaker, WebHelpers, Routes, Pygments|
-|TurboGears           |42                       |TBD    |tg.devtools, repoze.who, repoze.what, SQLAlchemy, sqlalchemy.migrate, TurboGears2, zope.interface, Paste, repoze.who_friendlyform, repoze.what.plugins.sql, repoze.who.plugins.sa, TurboJson, repoze.tm2, repoze.what_pylons, WebError, ToscaWidgets, WebFlash, Genshi, Pylons, repoze.who_testutil, prioritized_methods, simplejson, PEAK_Rules, transaction, decorator, Pygments, Tempita, WebOb, WebTest, Mako, nose, FormEncode, PasteScript, PasteDeploy, Beaker, WebHelpers, Routes, Extremes, AddOns, DecoratorTools, BytecodeAssembler, SymbolType|
-|*Framework*          |*Packages*               |*LOC*|*Dependencies (Installation Order)*                              |
+|*Framework*          |*Packages*               |*LOC*  |*Dependencies (Installation Order)*                                |*Min. App. (Files)*|*Min. App (LOC)*|
+|Tornado              |1                        |TBD    |Tornado                                                            |||
+|Django               |1                        |TBD    |Django                                                             |||
+|Web.py               |1                        |TBD    |Web.py                                                             |1|4|
+|CherryPy             |1                        |TBD    |CherryPy|||
+|WebCore (Basic)        |6                        |49,704    |WebCore, WebOb, PasteDeploy, PasteScript, Paste, alacarte            |1|5|
+|WebCore (Full Stack)[1]|10                       |TBD    |_As per basic, and:_ Genshi, Beaker, SQLAlchemy, WebError        |1|5|
+|Pylons[2]            |17                       |134,708    |Pylons, Tempita, WebTest, WebError, WebOb, Mako, simplejson, FormEncode, PasteScript, Paste, Beaker, WebHelpers, Routes, Pygments|20|598|
+|TurboGears           |42                       |TBD    |tg.devtools, repoze.who, repoze.what, SQLAlchemy, sqlalchemy.migrate, TurboGears2, zope.interface, Paste, repoze.who_friendlyform, repoze.what.plugins.sql, repoze.who.plugins.sa, TurboJson, repoze.tm2, repoze.what_pylons, WebError, ToscaWidgets, WebFlash, Genshi, Pylons, repoze.who_testutil, prioritized_methods, simplejson, PEAK_Rules, transaction, decorator, Pygments, Tempita, WebOb, WebTest, Mako, nose, FormEncode, PasteScript, PasteDeploy, Beaker, WebHelpers, Routes, Extremes, AddOns, DecoratorTools, BytecodeAssembler, SymbolType|||
+|*Framework*          |*Packages*               |*LOC*  |*Dependencies (Installation Order)*                                |*Min. App. (Files)*|*Min. App (LOC)*|
 
 h2. Notes
+
+Minimum application size defines the smallest application that can be made, or, as is the case with some frameworks that come with pre-made template starting points, the number of files and LOC the default application template includes.  Most frameworks that include this stock glue code are such that these lines can not be removed from your own application.  Measuring Python files only.  (Application templates may include HTML templates, CSS, images, and JavaScript.)
 
 fn1. Additional dependencies are defined by the web application, not the framework itself.
 
