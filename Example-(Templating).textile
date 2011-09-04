@@ -1,4 +1,4 @@
-The following is a very quick example of how to implement templating in a simple YAPWF application server.  Templates must be stored within a Python package.  (This is according to the "Buffet template API":http://pypi.python.org/pypi/Buffet/.)
+The following is a very quick example of how to implement templating in a simple WebCore application server.  Templates must be stored within a Python package.  (This is according to the "Buffet template API":http://pypi.python.org/pypi/Buffet/.)
 
 h2. The Code
 
@@ -44,7 +44,7 @@ h3. now.html
 
 h2. Usage
 
-Download and install YAPWF, save a copy of this script somewhere, recreate the directory structure, touch the <code>__init__.py</code> file, save the HTML file, and run Python over the script.  You can now access the following URL:
+Download and install WebCore, save a copy of this script somewhere, recreate the directory structure, touch the <code>__init__.py</code> file, save the HTML file, and run Python over the script.  You can now access the following URL:
 
 * "http://localhost:8080/":http://localhost:8080/
 
