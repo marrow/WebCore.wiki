@@ -25,6 +25,21 @@ And:
 % endfor
 ```
 
+Configure it in your INI like this:
+
+```ini
+# Remove comments before use.
+web.static = True  # False in production, you want Nginx serving these files.
+web.static.path = %(here)s/rita/public  # Can auto-detect.
+web.static.url = /  # Where do static files get mapped to?
+web.static.debug = True  # Will raise exceptions if things like lessc fail to run.
+web.static.auto = True  # Automatically generate new files.  No if you use a CDN.
+web.static.expire = True
+web.static.versions = timestamp
+web.static.cache = %(here)s/rita/public/_cache  # WebAssets cache
+web.static.compiled = _static  # Files served from here.
+```
+
 And have this handy ``assets.py`` module somewhere:
 
 ```python
