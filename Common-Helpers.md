@@ -53,7 +53,7 @@ if isinstance(result, tuple):
             return result[0], result[1], RootController._json_defaults
 ```
 
-Then, in ``RootController.__init__``:
+Remember to change the "return" for JSON above this snippet to ``result = `` instead.  Then, in ``RootController.__init__``:
 
 ```python
 RootController._mako_defaults = dict(
