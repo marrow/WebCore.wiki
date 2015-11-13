@@ -76,7 +76,7 @@ def terminus(obj, path):
 	return []
 ```
 
-Dispatchers are encouraged to be implemented as a class if they offer configuration:
+Dispatchers **should** to be implemented as a class if they offer configuration:
 
 ```python
 class Terminus:
@@ -94,7 +94,7 @@ In the event your dispatcher is no longer able or willing to process remaining p
 
 ## Namespace Participation
 
-Authors of custom dispatchers are encouraged to populate their package/module as a member of the `web.dispatch` namespace. This provides a nice consistent interface and allows for dispatchers within more complex codebases to be clearly separated from other code.
+Authors of custom dispatchers **should** populate their package or module as a member of the `web.dispatch` namespace. This provides a nice consistent interface and allows for dispatchers within more complex codebases to be clearly separated from other code.
 
 To do this, within your source code tree construct a folder hierarchy of "web" and "dispatch", placing your own package or module under that path. Each directory should contain an `__init__.py` file whose sole contents is the following:
 
