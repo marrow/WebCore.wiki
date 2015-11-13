@@ -117,7 +117,7 @@ In the event your dispatcher is no longer able or willing to process remaining p
 
 ## Dispatch Middleware
 
-Sometimes referred to as “dispatch middleware”, these are dispatchers whose purpose is to orchestrate other dispatchers. One simplified example is a simple dispatch attempt chain:
+Sometimes referred to as “meta-dispatchers”, these are dispatchers whose purpose is to orchestrate other dispatchers. One simplified example is a simple dispatch attempt chain:
 
 ```python
 class Chain:
