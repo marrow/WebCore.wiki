@@ -1,4 +1,25 @@
-One of the principal aspects of a web application framework is the process of resolving a URL to some _thing_ which can either process the request or that represents the resource at that address. This process is nearly universal, with a few primary designs:
+One of the principal aspects of a web application framework is the process of resolving a URL to some _thing_ which can either process the request or that represents the resource at that address.
+
+* [Introduction](#introduction) 
+
+	* [Design Goals](#design-goals) 
+
+* [Dispatch Events](#dispatch-events) 
+
+* [Dispatch Event Producers](#dispatch-event-producers) 
+
+	* [Plugin Registration](#plugin-registration) 
+
+	* [Application Configuraiton](#application-configuration) 
+
+* [Framework Consumers](#framework-consumers) 
+
+	* [Error Handling](#error-handling)
+
+
+# Introduction
+
+The mechanisms of dispatch are now nearly universal, centered around a few primary designs:
 
 * **Object dispatch** has been popularized by frameworks such as TurboGears, and due to its simplicity in mapping "directories" to instances, and "files" to methods, it has been adopted as the de-facto standard in WebCore. Its primary method of operation is via attribute access, and can be extended via `__getattr__` and friends. WebCore 2 makes use of this dispatcher entirely optional. Please see the [web.dispatch.object](https://github.com/marrow/web.dispatch.object) project for details. 
 
@@ -8,7 +29,10 @@ One of the principal aspects of a web application framework is the process of re
 
 In order to provide a uniform interface for the consumption of paths in "processed parts", as well as to allow for the easy migration from one dispatch method to another as descent progresses, this page serves as documentation for both the dispatcher event producer and framework consumer sides of a simple protocol:
 
-# Design Goals
+
+## Design Goals
+
+This protocol exists for several reasons, to:
 
 * **Reduce recursion.** Deep call stacks make stack traces harder to parse at a glance and increases memory pressure. It's also entirely unnecessary. 
 
@@ -19,15 +43,28 @@ In order to provide a uniform interface for the consumption of paths in "process
 * **Rapid development cycle.** Isolation of individual methods into their own packages allows for feature addition, testing, and debugging on different timescales than full framework releases.
 
 
+# Dispatch Events
+
+Dispatch events are represented by 3-tuples with the following components:
+
+* The **path** element or elements being consumed during that step of dispatch. If multiple path elements were consumed in one step, producers **should** utilize a tuple to contain them.
+
+* An object representing the current **dispatch context** or endpoint, to be passed to the next dispatcher in the event of a transition. 
+
+* A boolean value indicating if the object is the **endpoint** or not.
+
+It is extremely important to maintain division of labour among different dispatch mechanisms. If you find yourself with a hybrid need, please consider writing two separate dispatchers and a meta-dispatcher (a.k.a. "dispatcher middleware") to join them; this may reveal that the process to select between two (or more) dispatchers stands on its own. Signs you wish to consider this may include, but aren't limited to: relying on a series of consecutive loops and deep nesting.
+
+
 # Dispatch Event Producers
 
 Dispatchers are callable objects (such as functions, or classes implementing `__call__`) that:
 
 * **Must** accept only two required, positional arguments: 
 
-	* The object to begin dispatch on. For some configurations, this may be `None`. 
+	* The object to begin dispatch on. For some configurations, this may be `None`. Generally referred to as the _dispatch context_. 
 
-	* A deque of remaining path elements. Leading slashes are stripped prior to split to eliminate an empty string from leading. 
+	* A `deque` of remaining path elements. Leading slashes are stripped prior to split to eliminate an empty string from leading. 
 
 * **Must** return an iterable of tuples described in the [Dispatch Events](#dispatch-events) section.
 
@@ -40,7 +77,7 @@ def terminus(obj, path):
 	return []
 ```
 
-Dispatchers are encouraged to be implemented as a class:
+Dispatchers are encouraged to be implemented as a class if they offer configuration:
 
 ```python
 class Terminus:
@@ -51,4 +88,42 @@ class Terminus:
 		return []
 ```
 
-Your dispatcher may be utilized by framework consumers through direct instantiation, [plugin registration](#plugin-registration), and [application configuration](#application-configuration).
+Your dispatcher may be utilized by framework consumers through direct instantiation, [plugin registration](#plugin-registration), and [application configuration](#application-configuration). Some of these approaches provide methods for configuration, but not all. In the event of a class reference without configuration an attempt will be made to instantiate without one.
+
+In the event your dispatcher is no longer able or willing to process remaining path elements it **must** either return (if it is a generator), or raise `LookupError`. Using `LookupError` provides a convenient way to provide an explanation as to the reason for the failure, useful in logging and diagnostics.
+
+
+## Plugin Registration
+
+Entry points. TBD.
+
+
+## Application Configuration
+
+WebCore configuration. dispatch retry chain, defining custom configured names, use in other protocols, etc. TBD.
+
+
+# Framework Consumers
+
+Transforming a path into an object usable by your framework is an iterative, and generally shallow process. Your framework acts in a similar role to a coroutine "bouncer", accepting the output of, potentially, a chain of iterables.  The initial requirements are fairly simple; your framework:
+
+* **Must** identify an initial path. 
+
+* **May** identify an initial dispatch context. If none is configured, a literal `None` **must** be provided as the context to the dispatcher.
+
+* **May** perform any encoding necessary to protect valid forward slashes within the path elements, then **must** eliminate leading separators from the path and normalize the path separators to forward slashes. 
+
+* **Must** provide the path to dispatchers as a `deque` instance, or `deque` API-compatible object.
+
+* **Should** signal, through some means such as logging output or callbacks, that dispatch has begun.
+
+
+## Error Handling
+
+During execution, exceptions may be encountered. The following describe the important scenarios:
+
+* **`LookupError` during iteration.** The dispatcher could not process the given path. 
+
+	* The framework **may** re-evaluate the dispatcher within the latest context, and transition to it. If this is the first iteration, i.e. no path elements were processed since transitioning to this dispatcher and the current context is the same as the pre-iteration context, then the framework **must not** do this, to prevent an infinite loop.
+
+	* It **may** chain to the next dispatcher in some internal list of fallbacks. These are only examples, however. Your framework may have even more creative uses and use cases. 
