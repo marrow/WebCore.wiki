@@ -2,24 +2,17 @@ One of the principal aspects of a web application framework is the process of re
 
 **Document Version:** 1.0b1 (20154601)
 
-# Contents
-
-* [Introduction](#introduction) 
-
+* [Introduction](#introduction)
 	* [Design Goals](#design-goals) 
 
 * [Dispatch Events](#dispatch-events) 
 
-* [Dispatch Event Producers](#dispatch-event-producers) 
-
+* [Dispatch Event Producers](#dispatch-event-producers)
 	* [Namespace Participation](#namespace-participation) 
-
 	* [Plugin Registration](#plugin-registration) 
-
 	* [Application Configuration](#application-configuration) 
 
-* [Framework Consumers](#framework-consumers) 
-
+* [Framework Consumers](#framework-consumers)
 	* [Error Handling](#error-handling)
 
 
