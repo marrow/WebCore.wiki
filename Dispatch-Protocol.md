@@ -1,6 +1,6 @@
 One of the principal aspects of a web application framework is the process of resolving a URL to some _thing_ which can either process the request or that represents the resource at that address.
 
-**Document Version:** 20154601 / 1.0b1
+**Document Version:** 1.0b1 (20154601)
 
 # Contents
 
