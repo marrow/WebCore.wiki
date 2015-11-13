@@ -87,6 +87,28 @@ class Terminus:
 		return []
 ```
 
+A PHP example of a minimal dispatcher in both simple function and configured class styles would be:
+
+```php
+<?php
+
+function terminus($context, $path) {
+	return [];
+}
+
+class Terminus {
+	public function __construct() {
+		// Configuration process goes here.
+	}
+
+	public function __invoke($context, $path) {
+		return [];
+	}
+}
+
+?>
+```
+
 Your dispatcher may be utilized by framework consumers through direct instantiation, [plugin registration](#plugin-registration), and [application configuration](#application-configuration). Some of these approaches provide methods for configuration, but not all. In the event of a class reference without configuration an attempt will be made to instantiate without one.
 
 In the event your dispatcher is no longer able or willing to process remaining path elements it **must** either return (if it is a generator), or raise `LookupError`. Using `LookupError` provides a convenient way to provide an explanation as to the reason for the failure, useful in logging and diagnostics.
