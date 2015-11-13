@@ -8,6 +8,7 @@ One of the principal aspects of a web application framework is the process of re
 * [Dispatch Events](#dispatch-events) 
 
 * [Dispatch Event Producers](#dispatch-event-producers)
+	* [Dispatch Middleware](#dispatch-middleware)
 	* [Namespace Participation](#namespace-participation) 
 	* [Plugin Registration](#plugin-registration) 
 	* [Application Configuration](#application-configuration) 
@@ -112,6 +113,31 @@ class Terminus {
 Your dispatcher may be utilized by framework consumers through direct instantiation, [plugin registration](#plugin-registration), and [application configuration](#application-configuration). Some of these approaches provide methods for configuration, but not all. In the event of a class reference without configuration an attempt will be made to instantiate without one.
 
 In the event your dispatcher is no longer able or willing to process remaining path elements it **must** either return (if it is a generator), or raise `LookupError`. Using `LookupError` provides a convenient way to provide an explanation as to the reason for the failure, useful in logging and diagnostics.
+
+
+## Dispatch Middleware
+
+Sometimes referred to as “dispatch middleware”, these are dispatchers whose purpose is to orchestrate other dispatchers. One simplified example is a simple dispatch attempt chain:
+
+```python
+class Chain:
+	"""Use the result of the first matching dispatcher."""
+
+	def __init__(self, chain):
+		self.chain = chain
+
+	def __call__(self, context, path):
+		for dispatcher in self.chain:
+			try:
+				dispatch = list(dispatcher(context, path))
+			except LookupError:
+				dispatch = []
+			
+			if dispatch:
+				return dispatch
+```
+
+This will evaluate one dispatcher, and if no match was found, continue with an attempt to dispatch on the next in the chain, and so forth.  These consume both sides of the producer/consumer API, and should thus be aware of the processes for both.
 
 
 ## Namespace Participation
