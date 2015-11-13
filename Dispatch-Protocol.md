@@ -10,7 +10,7 @@ One of the principal aspects of a web application framework is the process of re
 
 	* [Plugin Registration](#plugin-registration) 
 
-	* [Application Configuraiton](#application-configuration) 
+	* [Application Configuration](#application-configuration) 
 
 * [Framework Consumers](#framework-consumers) 
 
@@ -95,7 +95,37 @@ In the event your dispatcher is no longer able or willing to process remaining p
 
 ## Plugin Registration
 
-Entry points. TBD.
+Register your dispatcher under the de-facto standard namespace `web.dispatch` using something similar to the following in your package's `setup.py` file:
+
+```python
+# ...
+
+setup(
+	# ...
+	entry_points = {
+			'web.dispatch': [
+					'example = web.dispatch.example:ExampleDispatch',
+				],
+		}
+	)
+```
+
+You can define dependencies beyond your overall package's dependencies for the entry point by appending `[label]` to the definition, where the label is one of your choosing, then adding a section to the `extras_require` section in the same file:
+
+```python
+# ...
+
+setup(
+	# ...
+	extras_require = {
+			'label': [
+					'some_dependency',
+				],
+		}
+	)
+```
+
+When installing your package, you can now use the form `package[label]` or `package[label]=version`, etc., and the additional dependencies will be automatically activated and pulled in. The entry point will only be available for use if those additional dependencies are met, though explicit use of the label at package installation time is _not_ required.
 
 
 ## Application Configuration
