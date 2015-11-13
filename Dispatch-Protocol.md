@@ -1,5 +1,9 @@
 One of the principal aspects of a web application framework is the process of resolving a URL to some _thing_ which can either process the request or that represents the resource at that address.
 
+**Document Version:** 20154601 / 1.0b1
+
+# Contents
+
 * [Introduction](#introduction) 
 
 	* [Design Goals](#design-goals) 
@@ -29,7 +33,7 @@ The mechanisms of dispatch are now nearly universal, centered around a few prima
 
 * **Traversal** descends through mappings (dictionaries in Python) looking up each path element via dictionary `__getitem__` access. This is a principal dispatcher provided by the Pyramid framework. We have an implementation of [the process](http://docs.pylonsproject.org/projects/pyramid/en/1.4-branch/narr/traversal.html) in the [web.dispatch.traversal](https://github.com/marrow/web.dispatch.traversal) package. 
 
-In order to provide a uniform interface for the consumption of paths in "processed parts", as well as to allow for the easy migration from one dispatch method to another as descent progresses, this page serves as documentation for both the dispatcher event producer and framework consumer sides of a simple protocol:
+In order to provide a uniform interface for the consumption of paths in "processed parts", as well as to allow for the easy migration from one dispatch method to another as descent progresses, this page serves as documentation for both the dispatcher event producer and framework consumer sides of this protocol.
 
 
 ## Design Goals
@@ -66,7 +70,7 @@ Dispatchers are callable objects (such as functions, or classes implementing `__
 
 	* The object to begin dispatch on. For some configurations, this may be `None`. Generally referred to as the _dispatch context_. 
 
-	* A `deque` of remaining path elements. Leading slashes are stripped prior to split to eliminate an empty string from leading. 
+	* A `deque` of remaining path elements. A singular leading slash, if present, is stripped from URL paths prior to split to eliminate an empty string from unintentionally appearing. 
 
 * **Must** return an iterable of tuples described in the [Dispatch Events](#dispatch-events) section.
 
@@ -156,7 +160,7 @@ Transforming a path into an object usable by your framework is an iterative, and
 
 * **May** identify an initial dispatch context. If none is configured, a literal `None` **must** be provided as the context to the dispatcher.
 
-* **May** perform any encoding necessary to protect valid forward slashes within the path elements, then **must** eliminate leading separators from the path and normalize the path separators to forward slashes. 
+* **May** perform any encoding necessary to protect valid forward slashes within the path elements, then **must** eliminate a singular leading separator from the path, if present, and normalize the path separators to forward slashes. 
 
 * **Must** provide the path to dispatchers as a `deque` instance, or `deque` API-compatible object.
 
