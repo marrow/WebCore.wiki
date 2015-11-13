@@ -91,8 +91,6 @@ class Terminus:
 A PHP example of a minimal dispatcher in both simple function and configured class styles would be:
 
 ```php
-<?php
-
 function terminus($context, $path) {
 	return [];
 }
@@ -106,8 +104,6 @@ class Terminus {
 		return [];
 	}
 }
-
-?>
 ```
 
 Your dispatcher may be utilized by framework consumers through direct instantiation, [plugin registration](#plugin-registration), and [application configuration](#application-configuration). Some of these approaches provide methods for configuration, but not all. In the event of a class reference without configuration an attempt will be made to instantiate without one.
@@ -203,9 +199,9 @@ Transforming a path into an object usable by your framework is an iterative, and
 
 * **May** identify an initial dispatch context. If none is configured, a literal `None` **must** be provided as the context to the dispatcher.
 
-* **May** perform any encoding necessary to protect valid forward slashes within the path elements, then **must** eliminate a singular leading separator from the path, if present, and normalize the path separators to forward slashes. 
+* **May** perform any encoding necessary to protect valid forward slashes within the path elements, then **must** eliminate a singular leading separator from the path, if present. 
 
-* **Must** provide the path to dispatchers as a `deque` instance, or `deque` API-compatible object.
+* **Must** provide the separator split path to dispatchers as a `deque` instance, or `deque` API-compatible object.
 
 * **Should** signal, through some means such as logging output or callbacks, that dispatch has begun.
 
