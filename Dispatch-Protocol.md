@@ -8,6 +8,8 @@ One of the principal aspects of a web application framework is the process of re
 
 * [Dispatch Event Producers](#dispatch-event-producers) 
 
+	* [Namespace Participation](#namespace-participation) 
+
 	* [Plugin Registration](#plugin-registration) 
 
 	* [Application Configuration](#application-configuration) 
@@ -91,6 +93,19 @@ class Terminus:
 Your dispatcher may be utilized by framework consumers through direct instantiation, [plugin registration](#plugin-registration), and [application configuration](#application-configuration). Some of these approaches provide methods for configuration, but not all. In the event of a class reference without configuration an attempt will be made to instantiate without one.
 
 In the event your dispatcher is no longer able or willing to process remaining path elements it **must** either return (if it is a generator), or raise `LookupError`. Using `LookupError` provides a convenient way to provide an explanation as to the reason for the failure, useful in logging and diagnostics.
+
+
+## Namespace Participation
+
+Authors of custom dispatchers are encouraged to populate their package/module as a member of the `web.dispatch` namespace. This provides a nice consistent interface and allows for dispatchers within more complex codebases to be clearly separated from other code.
+
+To do this, within your source code tree construct a folder hierarchy of "web" and "dispatch", placing your own package or module under that path. Each directory should contain an `__init__.py` file whose sole contents is the following:
+
+```python
+__import__('pkg_resources').declare_namespace(__name__) # pragma: no-cover
+```
+
+If your dispatcher is non-business-critical, we encourage you to open source it and let us know so we can include it in a list somewhere!
 
 
 ## Plugin Registration
