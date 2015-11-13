@@ -122,10 +122,10 @@ Sometimes referred to as “meta-dispatchers”, these are dispatchers whose pur
 ```python
 class Chain:
 	"""Use the result of the first matching dispatcher."""
-
+	
 	def __init__(self, chain):
 		self.chain = chain
-
+	
 	def __call__(self, context, path):
 		for dispatcher in self.chain:
 			try:
@@ -135,6 +135,8 @@ class Chain:
 			
 			if dispatch:
 				return dispatch
+		
+		return []  # Must always return an iterable.	
 ```
 
 This will evaluate one dispatcher, and if no match was found, continue with an attempt to dispatch on the next in the chain, and so forth.  These consume both sides of the producer/consumer API, and should thus be aware of the processes for both.
