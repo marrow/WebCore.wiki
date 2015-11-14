@@ -49,11 +49,11 @@ This protocol exists for several reasons, to:
 
 Dispatch events are represented by 3-tuples with the following components:
 
-* The **path** element or elements being consumed during that step of dispatch. If multiple path elements were consumed in one step, producers **should** utilize a tuple to contain them.
+* The _path_ element or elements being consumed during that step of dispatch. If multiple path elements were consumed in one step, producers **should** utilize a tuple to contain them.
 
-* An object representing the current **dispatch context** or endpoint, to be passed to the next dispatcher in the event of a transition. 
+* An object representing the current _dispatch context_ or endpoint, to be passed to the next dispatcher in the event of a transition. 
 
-* A boolean value indicating if the object is the **endpoint** or not.
+* A boolean value indicating if the object is the _endpoint_ or not.
 
 It is extremely important to maintain division of labour among different dispatch mechanisms. If you find yourself with a hybrid need, please consider writing two separate dispatchers and a meta-dispatcher (a.k.a. "dispatcher middleware") to join them; this may reveal that the process to select between two (or more) dispatchers stands on its own. Signs you wish to consider this may include, but aren't limited to: relying on a series of consecutive loops and deep nesting.
 
