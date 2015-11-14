@@ -1,6 +1,6 @@
-One of the principal aspects of a web application framework is the process of resolving a URL to some _thing_ which can either process the request or that represents the resource at that address.
+One of the principal aspects of a web application framework is the process of resolving a URL to some _thing_ which can either process the request or that represents the resource at that address. The process of translating “paths” into “objects” is, however, universal and not restricted to the web problem domain.
 
-**Document Version:** 1.0b1 (20154601)
+**Document Version:** 1.0b2 (20154602)
 
 * [Introduction](#introduction)
 	* [Design Goals](#design-goals) 
@@ -21,11 +21,11 @@ One of the principal aspects of a web application framework is the process of re
 
 The mechanisms of dispatch are now nearly universal, centered around a few primary designs:
 
-* **Object dispatch** has been popularized by frameworks such as TurboGears, and due to its simplicity in mapping "directories" to instances, and "files" to methods, it has been adopted as the de-facto standard in WebCore. Its primary method of operation is via attribute access, and can be extended via `__getattr__` and friends. WebCore 2 makes use of this dispatcher entirely optional. Please see the [web.dispatch.object](https://github.com/marrow/web.dispatch.object) project for details. 
+* **Object dispatch** is a filesystem-like dispatcher that treats classes or class instances as directories, and attributes on those objects as “files”. Frameworks such as TurboGears make principal use of this method of dispatch, and this is the de-facto standard in WebCore. It primarily involves repeated calls to `getattr()`, and can be overridden using `__getattr__` and friends. Please see the [web.dispatch.object](https://github.com/marrow/web.dispatch.object) project for details. 
 
-* **Routers** generally utilize lists or trees of regular expressions to directly match routes to endpoints. This is the standard for frameworks such as Pylons, Flask, and Django. These routers act as registries of known endpoints, allowing for bidirectional lookup. Most frameworks, including every PHP framework the author has investigated that doesn't use C code and the aforementioned Python ones, utilize _O(routes)_ worst-case complexity routers (returning a 404 after matching no routes), and some even iterate all routes regardless of success. WebCore 2 offers a *highly* efficient tree-based _O(depth)_ best- _and_ worst-case router implementation in the [web.dispatch.route](https://github.com/marrow/web.dispatch.route) package. 
+* **URL routers** generally utilize lists or trees of regular expressions to directly match routes to endpoints. This is the standard for frameworks such as Pylons, Flask, and Django. These routers act as registries of known endpoints, allowing for bidirectional lookup. Most frameworks utilize _O(routes)_ worst-case complexity routers—returning a 404 after matching no routes, but checking them all—and some even iterate all routes regardless of success. WebCore 2 offers a *highly* efficient tree-based _O(depth)_ best- _and_ worst-case router implementation in the [web.dispatch.route](https://github.com/marrow/web.dispatch.route) package. 
 
-* **Traversal** descends through mappings (dictionaries in Python) looking up each path element via dictionary `__getitem__` access. This is a principal dispatcher provided by the Pyramid framework. We have an implementation of [the process](http://docs.pylonsproject.org/projects/pyramid/en/1.4-branch/narr/traversal.html) in the [web.dispatch.traversal](https://github.com/marrow/web.dispatch.traversal) package. Due to limitations in the traversal protocol, it is not possible to consume multiple path elements within a single descent step; we extend this protocol. 
+* **Traversal** descends through mappings (dictionaries in Python) looking up each path element via dictionary `__getitem__` access. This is a principal dispatcher provided by the Pyramid framework. We have an implementation of [the process](http://docs.pylonsproject.org/projects/pyramid/en/1.4-branch/narr/traversal.html) in the [web.dispatch.traversal](https://github.com/marrow/web.dispatch.traversal) package. 
 
 In order to provide a uniform interface for the consumption of paths in "processed parts", as well as to allow for the easy migration from one dispatch method to another as descent progresses, this page serves as documentation for both the dispatcher event producer and framework consumer sides of this protocol.
 
@@ -36,11 +36,13 @@ This protocol exists for several reasons, to:
 
 * **Reduce recursion.** Deep call stacks make stack traces harder to parse at a glance and increases memory pressure. It's also entirely unnecessary. 
 
-* **Simplify frameworks.** Many frameworks reimplement these processes; they are a form of lowest common denominator. Such development effort would be more efficiently spent on a common implementation, similar to the extraction of request/response objects and HTTP status code exceptions in [WebOb](http://docs.webob.org).
+* **Simplify frameworks.** Many frameworks reimplement these processes; dispatchers are a form of lowest common denominator. Such development effort would be more efficiently spent on a common implementation, similar to the extraction of request/response objects and HTTP status code exceptions in [WebOb](http://docs.webob.org).
 
-* **Alternate uses.** Web-based dispatch is only one possible use of these. They can, in theory, be used to traverse any object, dictionary-alike, or look up any registered object against a UNIX-like path.
+* **Alternate uses.** Web-based dispatch is only one possible use of these. They can, in theory, be used to traverse any object, dictionary-alike, or look up any registered object against a UNIX-like path. There are undoubtedly uses which the author of this document has not envisioned. 
 
-* **Rapid development cycle.** Isolation of individual methods into their own packages allows for feature addition, testing, and debugging on different timescales than full framework releases.
+* **Rapid development cycle.** Isolation of individual processes into their own packages allows for feature addition, testing, and debugging on different timescales than full framework releases.
+
+
 
 
 # Dispatch Events
