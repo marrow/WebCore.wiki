@@ -193,7 +193,7 @@ WebCore configuration. dispatch retry chain, defining custom configured names, u
 
 # Framework Consumers
 
-Transforming a path into an object usable by your framework is an iterative, and generally shallow process. Your framework acts in a similar role to a coroutine "bouncer", accepting the output of, potentially, a chain of iterables.  The initial requirements are fairly simple; your framework:
+Transforming a path into an object usable by your framework is a simple iterable process where frameworks:
 
 * **Must** identify an initial path. 
 
@@ -201,17 +201,20 @@ Transforming a path into an object usable by your framework is an iterative, and
 
 * **May** perform any encoding necessary to protect valid forward slashes within the path elements, then **must** eliminate a singular leading separator from the path, if present. 
 
+* **Should** signal, through some means such as logging output or callbacks, that dispatch has begun, and **may** signal through similar means upon each step of dispatch.
+
+
 * **Must** provide the separator split path to dispatchers as a `deque` instance, or `deque` API-compatible object.
 
-* **Should** signal, through some means such as logging output or callbacks, that dispatch has begun.
 
+* Construct the dispatcher if required.
 
-## Error Handling
+* Call the dispatcher with a basic context and a path.
 
-During execution, exceptions may be encountered. The following describe the important scenarios:
+* Iterate the returned value consuming dispatch events as you go.
 
-* **`LookupError` during iteration.** The dispatcher could not process the given path. 
+* If the third tuple element is True, stop iteration; you have found your endpoint. 
 
-	* The framework **may** re-evaluate the dispatcher within the latest context, and transition to it. If this is the first iteration, i.e. no path elements were processed since transitioning to this dispatcher and the current context is the same as the pre-iteration context, then the framework **must not** do this, to prevent an infinite loop.
+* If iteration completes before finding an endpoint, or a `LookupError` is raised during iteration, then the dispatcher could not process the given path.
 
-	* It **may** chain to the next dispatcher in some internal list of fallbacks. These are only examples, however. Your framework may have even more creative uses and use cases. 
+Fallback behaviours, chaining, retry, etc. are best implemented as dispatch middleware, for portability, but may be integrated at the framework consumer level.
