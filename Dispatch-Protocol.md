@@ -4,6 +4,7 @@ One of the principal aspects of a web application framework is the process of re
 
 * [Introduction](#introduction)
 	* [Design Goals](#design-goals) 
+	* [Terminology](#terminology) 
 
 * [Dispatch Events](#dispatch-events) 
 
@@ -25,7 +26,7 @@ The mechanisms of dispatch are now nearly universal, centered around a few prima
 
 * **URL routers** generally utilize lists or trees of regular expressions to directly match routes to endpoints. This is the standard for frameworks such as Pylons, Flask, and Django. These routers act as registries of known endpoints, allowing for bidirectional lookup. Most frameworks utilize _O(routes)_ worst-case complexity routers—returning a 404 after matching no routes, but checking them all—and some even iterate all routes regardless of success. WebCore 2 offers a *highly* efficient tree-based _O(depth)_ best- _and_ worst-case router implementation in the [web.dispatch.route](https://github.com/marrow/web.dispatch.route) package. 
 
-* **Traversal** descends through mappings (dictionaries in Python) looking up each path element via dictionary `__getitem__` access. This is a principal dispatcher provided by the Pyramid framework. We have an implementation of [the process](http://docs.pylonsproject.org/projects/pyramid/en/1.4-branch/narr/traversal.html) in the [web.dispatch.traversal](https://github.com/marrow/web.dispatch.traversal) package. 
+* **Traversal** descends through mappings (dictionaries in Python) looking up each path element via dictionary `__getitem__` access and, like object dispatch, represents a filesystem-like view. This is a principal dispatcher provided by the Pyramid framework. We have an implementation of [the process](http://docs.pylonsproject.org/projects/pyramid/en/1.4-branch/narr/traversal.html) in the [web.dispatch.traversal](https://github.com/marrow/web.dispatch.traversal) package. 
 
 In order to provide a uniform interface for the consumption of paths in "processed parts", as well as to allow for the easy migration from one dispatch method to another as descent progresses, this page serves as documentation for both the dispatcher event producer and framework consumer sides of this protocol.
 
@@ -43,6 +44,25 @@ This protocol exists for several reasons, to:
 * **Rapid development cycle.** Isolation of individual processes into their own packages allows for feature addition, testing, and debugging on different timescales than full framework releases.
 
 
+## Terminology
+
+This protocol makes use of a fairly broad set of distinct terminology.  Where these tears appear in this document, they should be interpreted using these definitions.
+
+* **Consumer**, code which iterates a dispatcher making use of the intermediary or, optionally, only the final events.
+
+* **Dispatch**, the process of looking up an object using a path. 
+
+* **Dispatch context**, the “current object under consideration”. In object dispatch and traversal this would likely be the object to descend through. In routing dispatchers, this may be the route registry. For database-driven dispatchers, this may be `None`, as an example. 
+
+* **Dispatch middleware**, a dispatcher whose purpose is to manage other dispatchers. Examples would include implementations of fallbacks, context-based dispatcher selection, and dispatch chains. 
+
+* **Endpoint**, the final, resolved object matching the given path. Dispatch terminates when reaching an endpoint. 
+
+* **Midpoint**, any of the intermediary dispatch steps. 
+
+* **Producer**, a callable producing an iterable of dispatch events. 
+
+* **Terminus**, the point at which a dispatcher has given up. This is an adjective to use with “endpoint” and “midpoint”, for example, a “terminus midpoint” or “terminating midpoint” is one where the dispatcher has processed some path elements, but for some reason is no longer able to proceed.
 
 
 # Dispatch Events
