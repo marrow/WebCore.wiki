@@ -84,6 +84,8 @@ Dispatchers are callable objects (such as functions, or classes implementing `__
 
 * **Must** accept only two required, positional arguments: 
 
+	* An object representing the current processing context. This will generally be the web framework’s context or request object. 
+
 	* The object to begin dispatch on. For some configurations, this may be `None`. Generally referred to as the _dispatch context_. 
 
 	* A `deque` of remaining path elements. A singular leading slash, if present, is stripped from URL paths prior to split to eliminate an empty string from unintentionally appearing. 
@@ -95,7 +97,7 @@ Dispatchers are callable objects (such as functions, or classes implementing `__
 The basic specification for a callable conforming to the Dispatch protocol would look like:
 
 ```python
-def terminus(obj, path):
+def terminus(context, obj, path):
 	return []
 ```
 
@@ -106,7 +108,7 @@ class Terminus:
 	def __init__(self):
 		pass  # You would implement a configuration step here.
 	
-	def __call__(self, obj, path):
+	def __call__(self, context, obj, path):
 		return []
 ```
 
@@ -122,7 +124,7 @@ class Terminus {
 		// Configuration process goes here.
 	}
 
-	public function __invoke($context, $path) {
+	public function __invoke($context, $obj, $path) {
 		return [];
 	}
 }
@@ -235,4 +237,4 @@ After the above is ready to go, the process becomes:
 * If the third tuple element is `True`, stop iteration; you have found your endpoint.
 * If iteration completes before finding an endpoint, or a `LookupError` is raised during iteration, then the dispatcher could not process the given path.
 
-Fallback behaviours, chaining, retry, etc. are best implemented as dispatch middleware, for portability, but may be integrated at the framework consumer level.
+- Fallback behaviours, chaining, retry, etc. are best implemented as dispatch middleware, for portability, but may be integrated at the framework consumer level.github.
