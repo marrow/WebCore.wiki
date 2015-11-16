@@ -219,24 +219,20 @@ Transforming a path into an object usable by your framework is a simple iterable
 
 * **Must** identify an initial path. 
 
-* **May** identify an initial dispatch context. If none is configured, a literal `None` **must** be provided as the context to the dispatcher.
+* **May** identify an initial dispatch context. If none is configured, a literal `None` **must** be provided as the context to the dispatcher. 
 
-* **May** perform any encoding necessary to protect valid forward slashes within the path elements, then **must** eliminate a singular leading separator from the path, if present. 
+* **May** perform any encoding necessary to protect valid path separator symbols within the path elements, then **must** eliminate a singular leading separator from the path, if present. 
 
-* **Should** signal, through some means such as logging output or callbacks, that dispatch has begun, and **may** signal through similar means upon each step of dispatch.
+* **Should** signal, through some means such as logging output or callbacks, that dispatch has begun, and **may** signal through similar means upon each step of dispatch. 
 
+* **Must** provide the separator split path to dispatchers as a `deque` instance, or `deque` API-compatible object. 
 
-* **Must** provide the separator split path to dispatchers as a `deque` instance, or `deque` API-compatible object.
-
+After the above is ready to go, the process becomes:
 
 * Construct the dispatcher if required.
-
 * Call the dispatcher with a basic context and a path.
-
 * Iterate the returned value consuming dispatch events as you go.
-
-* If the third tuple element is True, stop iteration; you have found your endpoint. 
-
+* If the third tuple element is `True`, stop iteration; you have found your endpoint.
 * If iteration completes before finding an endpoint, or a `LookupError` is raised during iteration, then the dispatcher could not process the given path.
 
 Fallback behaviours, chaining, retry, etc. are best implemented as dispatch middleware, for portability, but may be integrated at the framework consumer level.
