@@ -46,7 +46,7 @@ This protocol exists for several reasons, to:
 
 ## Terminology
 
-This protocol makes use of a fairly broad set of distinct terminology.  Where these tears appear in this document, they should be interpreted using these definitions.
+This protocol makes use of a fairly broad set of distinct terminology.  Where these teams appear in this document, they should be interpreted using these definitions.
 
 * **Consumer**, code which iterates a dispatcher making use of the intermediary or, optionally, only the final events.
 
