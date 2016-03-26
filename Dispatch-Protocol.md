@@ -237,4 +237,4 @@ After the above is ready to go, the process becomes:
 * If the third tuple element is `True`, stop iteration; you have found your endpoint.
 * If iteration completes before finding an endpoint, or a `LookupError` is raised during iteration, then the dispatcher could not process the given path.
 
-- Fallback behaviours, chaining, retry, etc. are best implemented as dispatch middleware, for portability, but may be integrated at the framework consumer level.github.
+- Fallback behaviours, chaining, retry, etc. are best implemented as dispatch middleware, for portability, but may be integrated at the framework consumer level.
