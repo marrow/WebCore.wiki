@@ -9,7 +9,7 @@ The next thing you'll need is a place to put your project. For the sake of simpl
 
 Opening a terminal, which should place you in the "home" (`~`) folder associated with your user account, let's make sure we have a place for projects in general, go there, then tell Python to create a new environment:
 
-```zsh
+```bash
 mkdir -p Projects
 cd Projects
 python3 -m venv wiki
