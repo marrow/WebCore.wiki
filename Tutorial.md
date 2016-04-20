@@ -1,5 +1,3 @@
-# WebCore 2.0 Tutorial
-
 Interested in trying out WebCore? This tutorial will step you through the process of getting started with a simple one-function application, then walk you through the process of evolving your application to make use of templates, custom views, database connectivity, and JSON serialization. The end result will be a fully functional 
 
 
