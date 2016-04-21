@@ -1,13 +1,15 @@
 Interested in trying out WebCore? This tutorial will step you through the process of getting started with a simple one-function application, then walk you through the process of evolving your application to make use of templates, custom views, database connectivity through MongoDB, and JSON serialization. The end result will be a fully functional, if basic, wiki.
 
+Don't worry if you've not used MongoDB or the cinje template engine before; we'll introduce the basics and show how easy web development can be.
+
 
 ## Getting Started
 
-First, you'll need a copy of [Python 3](https://www.python.org/downloads/) in order to follow this guide. Getting Python itself running is beyond the scope of this documentation, but once you do and are able to successfully invoke the interpreter in a terminal we can get going.
+First, you'll need a copy of [Python 3](https://www.python.org/downloads/) in order to follow this guide. Getting Python itself running is beyond the scope of this documentation, but once you do and are able to successfully invoke the interpreter in a terminal we can get going. Python 2 will mostly work, but only if the code examples are adapted to the earlier language conventions.
 
 The next thing you'll need is a place to put your project. For the sake of simplicity we'll use the virtual environment support built-in to Python 3 in order to isolate the packages we'll be installing and provide a convenient "project folder" to contain the code we'll be writing. We will assume a UNIX-like computer for now, but you Windows users should be able to follow along without too much difficulty; let us know how you go!
 
-Opening a terminal, which should place you in the "home" (`~`) folder associated with your user account, let's make sure we have a place for projects in general, go there, then tell Python to create a new environment:
+Opening a terminal, which should place you in the "home" (`~`) folder associated with your user account, let's make sure we have a place for projects in general then tell Python to create a new environment within:
 
 ```
 mkdir -p Projects
@@ -40,10 +42,27 @@ The quotes are needed because of the square brackets, which most shells will att
 
 * Testing tools including the [pytest](http://pytest.org) runner, [pyflakes](https://pypi.python.org/pypi/pyflakes) static analyzer / "linting" tool, and [coverage](https://bitbucket.org/ned/coveragepy) calculator letting you know if all of your code is tested.
 
-We're ready to begin!
+We'll touch on or use each of these as we go… and we're ready to begin!
 
 
 ## Runner Creation
+
+The principle feature of WebCore is its `Application` class. You instantiate this class to configure the framework, and it is called by the web server to service each request. It speaks Python's [Web Server Gateway Interface](https://www.python.org/dev/peps/pep-3333/) protocol as an application allowing applications you develop to leverage the large existing ecosystem of severs and server bridges. (Through WebCore's self-organizing extension architecture the framework can manage and integrate WSGI "middleware" components, and it can even embed other WSGI applications, too.)
+
+So, we're going to need an Application instance. Create a new file, name it `run.py`, and populate it like this:
+
+```python
+# Get a reference to the Application class.
+from web.core import Application
+
+# This is our WSGI application instance.
+app = Application("Hi.")
+
+# If we're run as the "main script", serve our application over HTTP.
+if __name__ == "__main__":
+	app.serve('waitress')
+```
+
 
 ## Project Organization
 
