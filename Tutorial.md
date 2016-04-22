@@ -48,7 +48,7 @@ We'll touch on or use each of these as we go... and we're ready to begin!
 
 ## Runner Creation
 
-The principle feature of WebCore is its `Application` class. You instantiate this class to configure the framework, and it is called by the web server to service each request. It speaks Python's [Web Server Gateway Interface](https://www.python.org/dev/peps/pep-3333/) protocol as an application allowing applications you develop to leverage the large existing ecosystem of severs and server bridges. (Through WebCore's self-organizing extension architecture the framework can manage and integrate WSGI "middleware" components, and it can even embed other WSGI applications, too.)
+The entry point of WebCore is its `Application` class; it conducts the orchestra that is your application. You instantiate this class to configure the framework, and it is called by the web server to service each request. It speaks Python's [Web Server Gateway Interface](https://www.python.org/dev/peps/pep-3333/) protocol as an application allowing applications you develop to leverage the large existing ecosystem of severs and server bridges. WebCore's self-organizing extension architecture can manage and integrate WSGI "middleware" components, and you can even embed other WSGI applications, too.
 
 So, we're going to need an Application instance. Create a new file in the `src` folder within the environment, name it `run.py`, and populate it like this:
 
