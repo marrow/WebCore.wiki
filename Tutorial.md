@@ -1,15 +1,15 @@
-Interested in trying out WebCore? This tutorial will step you through the process of getting started with a simple one-function application, then walk you through the process of evolving your application to make use of templates, custom views, database connectivity through MongoDB, and JSON serialization. The end result will be a fully functional, if basic, wiki.
+Interested in trying out WebCore or want to see how it works? This tutorial will step you through the process of getting started with a simple one-function application, then walk you through the process of evolving your application to make use of [cinje](https://github.com/marrow/cinje#readme) templates, custom views, database connectivity through [MongoDB](https://www.mongodb.org), and [JSON](http://json.org) serialization. The end result will be a fully functional (if basic) wiki, and you with the knowledge of exactly how WebCore services your requests.
 
-Don't worry if you've not used MongoDB or the cinje template engine before; we'll introduce the basics and show how easy web development can be.
+Don't worry if you've not used MongoDB, the cinje template engine, or even Python before; we'll introduce the basics and show how easy web development can be so long as you are already familiar with the basic precepts of programming such as functions, classes, flow control, variables, etc.
 
 
 ## Getting Started
 
-First, you'll need a copy of [Python 3](https://www.python.org/downloads/) in order to follow this guide. Getting Python itself running is beyond the scope of this documentation, but once you do and are able to successfully invoke the interpreter in a terminal we can get going. Python 2 will mostly work, but only if the code examples are adapted to the earlier language conventions.
+First, you'll need a copy of [Python 3](https://www.python.org/downloads/) in order to follow this guide. Getting Python itself running is beyond the scope of this documentation; you may find your Linux or Mac already comes with it pre-installed. Once you do and are able to successfully invoke the interpreter in a terminal we can get going. Python 2 will mostly work, but only if the examples are adapted to the earlier language conventions. You may also wish to [prepare a local copy](https://docs.mongodb.org/manual/installation/) of MongoDB for use later.
 
-The next thing you'll need is a place to put your project. For the sake of simplicity we'll use the virtual environment support built-in to Python 3 in order to isolate the packages we'll be installing and provide a convenient "project folder" to contain the code we'll be writing. We will assume a UNIX-like computer for now, but you Windows users should be able to follow along without too much difficulty; let us know how you go!
+The next thing you'll need is a place to put your project. For the sake of simplicity we'll use the _virtual environment_ support built-in to Python 3 in order to isolate the packages we'll be installing and provide a convenient "project folder" to contain the code we'll be writing. We will assume a UNIX-like computer for now, but you Windows users should be able to follow along without too much difficulty; let us know how it goes!
 
-Opening a terminal, which should place you in the "home" (`~`) folder associated with your user account, let's make sure we have a place for projects in general then tell Python to create a new environment within, and “source” folder for our own code:
+Opening a terminal, which should place you in the "home" (`~`) folder associated with your user account, let's make sure we have a place for projects in general then tell Python to create a new environment within, and a “src” folder for our application code:
 
 ```
 mkdir -p Projects
@@ -17,12 +17,14 @@ python3 -m venv Projects/wiki
 mkdir Projects/wiki/src
 ```
 
-Now each time you wish to begin working on this project in a new terminal session, you'll want to "activate" the environment in order to update your shell's `PATH` and set `PYTHONHOME` and friends to inform Python of where environment-installed packages are. Enter the project directory Python just created and "source" the activation script for your shell. The default will work in most cases:
+Now each time you wish to begin working on this project in a new terminal session you'll want to "activate" the environment; this will update your shell's `PATH` and set `PYTHONHOME` and friends to inform Python of where environment-installed packages are. Enter the project directory Python just created and "source" the activation script for your shell. The default will work in most cases:
 
 ```
 cd Projects/wiki
-. bin/activate
+source bin/activate
 ```
+
+You might be able to abbreviate the second line as `. bin/activate`, or use shell integration to automatically activate and de-activate environments for you, such as [virtualenvwrapper](https://pypi.python.org/pypi/virtualenvwrapper) or something similar to [this Zsh configuration](https://github.com/amcgregor/dotfiles/blob/dotfiles/.zsh/hook/zshrc/functions.zsh#L12-L32), though these are entirely optional.
 
 Now that we have a project we can install packages into, let's get the package manager updated and WebCore installed. The following will install the current version of WebCore and enable installation of a default set of development dependencies; packages useful in development that are less useful in production. Also installed are the [cinje](https://github.com/marrow/cinje/) template engine and the [Python MongoDB driver](https://github.com/mongodb/mongo-python-driver) which we'll use a little later.
 
@@ -31,9 +33,9 @@ pip install -U setuptools pip
 pip install "WebCore[development]" cinje pymongo
 ```
 
-The quotes are needed because of the square brackets, which most shells will attempt to interpret as an expansion (like a wildcard), which won't work. What might seem to be "a lot" of packages will have been installed.  The highlights include:
+Quotes are needed because of the brackets, which most shells will attempt to interpret as an expansion (like a wildcard), which won't work. See the README for a list of the tags that can be used there. What might seem to be "a lot" of packages will have been installed.  The highlights include:
 
-* [WebOb](http://docs.webob.org) which WebCore uses to provide `context.request` and `context.response` WSGI helpers, as well as the library implementing HTTP status code exceptions. Its documentation will be generally useful to keep handy.
+* [WebOb](http://docs.webob.org) which WebCore uses to provide `context.request` and `context.response` objects, as well as the library implementing HTTP status code exceptions. Its documentation will be generally useful to keep handy.
 
 * [Backlash](https://github.com/TurboGears/backlash), a web-based interactive debugger and REPL shell.
 
@@ -48,9 +50,9 @@ We'll touch on or use each of these as we go... and we're ready to begin!
 
 ## Runner Creation
 
-The entry point of WebCore is its `Application` class; it conducts the orchestra that is your application. You instantiate this class to configure the framework, and it is called by the web server to service each request. It speaks Python's [Web Server Gateway Interface](https://www.python.org/dev/peps/pep-3333/) protocol as an application allowing applications you develop to leverage the large existing ecosystem of severs and server bridges. WebCore's self-organizing extension architecture can manage and integrate WSGI "middleware" components, and you can even embed other WSGI applications, too.
+The _entry point_ of WebCore is its `Application` class; it conducts the orchestra that is your application. You instantiate this class to configure the framework, and it is called by the web server to service each request. It speaks Python's [Web Server Gateway Interface](https://www.python.org/dev/peps/pep-3333/) protocol as an application allowing applications you develop to leverage the [large existing ecosystem](http://wsgi.org) of severs and server bridges. WebCore's self-organizing extension architecture can manage and integrate WSGI "middleware" components, and you can even embed other WSGI applications, too.
 
-So, we're going to need an Application instance. Create a new file in the `src` folder within the environment, name it `run.py`, and populate it like this:
+So, we're going to need an `Application` instance. Create a new file in the `src` folder within the environment, name it `run.py`, and populate it like this:
 
 ```python
 # Get a reference to the Application class.
@@ -64,7 +66,7 @@ if __name__ == "__main__":
 	app.serve('waitress')
 ```
 
-The above is basically the long-form version of the minimal example from the README splitting the process into three clear steps: import, instantiate, serve. Currently we pass in `"Hi."` as our "website root", but we'll expand on this in the next section. For now, save the file out and run it in a shell:
+The above is basically a long-form version of the minimal example from the README splitting the process into three clear steps: import, instantiate, serve. Currently we pass in `"Hi."` as our "website root", but we'll expand on this in the next section. For now, save the file out and run it in a shell:
 
 ```
 python run.py
@@ -83,11 +85,75 @@ Now you can [open that link up](http://127.0.01:8080) in a browser and see your 
 
 Small utility apps might be able to get away with storing all their code in a single file, but if you ever plan on coming back to your code to update it later it’s a substantially better idea to structure your code into logical components. A basic wiki, luckily, has very few components.
 
+Because WebCore is so absolutely minimal, it doesn't offer much in the way of restrictions on how you structure your _application code_. WebCore considers anything it executes within your code to be just that, "application code", excluding extensions, which are extensions. Internally some terms used may seem to relate to "model, view, controller" separation, and while WebCore can be used in that way, our example here will be a bit simpler. WebCore's concept of a view, for example, never directly communicates with application code, nor do extensions.
+
+With that understanding, create a `wiki` folder under the `src` folder and `touch` (create empty) the following files under that `wiki` folder:
+
+* `article.py` — code relating to individual wiki pages
+
+* `extension.py` — our custom _application extension_
+
+* `template.py` — a place for our template code
+
+* `wiki.py` — this will contain our "root" class
+
+This can be quickly accomplished with two terminal commands:
+
+```
+mkdir wiki
+touch wiki/{article,extension,template,wiki}.py
+```
+
+And that's it.  We'll fill out these files as we go.
 
 
+## Root Object
 
+This might be what would be considered the _controller_ in MVC terminology as typically used by web frameworks. Some, such as Pyramid, [refer to this as _view_, instead](http://docs.pylonsproject.org/projects/pyramid/en/1.5-branch/designdefense.html#pyramid-gets-its-terminology-wrong-mvc) due to how tenuous it is applying the MVC pattern to the web. Django is a MVT (model-view-template) framework for similar reasons.
 
-## Controllers
+WebCore uses _dispatch_, defaulting to [object dispatch](https://github.com/marrow/web.dispatch.object#readme), to look up an _endpoint_ to use for a given request using the root object you pass to `Application` as the starting point for the search.  An _endpoint_ may either be a callable such as a plain function, instance method, or executable instance (a class with `__call__` method), or even a static value such as the `"Hi."` we're currently passing in.
+
+Update `wiki.py` to contain the following:
+
+```python
+# WebOb HTTPException classes are frequently used.
+from webob.exc import HTTPFound
+
+class Wiki:
+	def __init__(self, context):
+		pass  # We don't use the context at all.
+	
+	def __call__(self):
+		"""Called to handle direct requests to the web root."""
+		return HTTPFound(location='/Home')  # Redirect.
+```
+
+This illustrates the basic protocol your endpoints will need to understand. First, we import an HTTP status code exception used later.  Next, we define a class we'll use as our root object, exposed to the web. At the start of a request the class constructor (`__init__`) is called and is passed the current `RequestContext` as its first positional argument. As noted, we don't need it, but if you did you might assign it to `self._ctx`.
+
+Python doesn't like passing unknown arguments to functions. If you forget to include an initializer accepting that argument your application might seem to start, but you'll encounter a `TypeError` exception and `500 Internal Server Error` when attempting to access it.
+
+The `__call__` method is the _callable endpoint_ used when the class itself is the target of the request; because we'll be using this as our root object, `__call__` here will be executed for any request to `/`.
+
+Let's wire this into our `run.py` file and see if we're redirected. While we're at it, let's set up a few of the extensions we'll be using. Open `run.py` up and add the following imports to the top:
+
+```python
+# Get references to web framework extensions.
+from web.ext.annotation import AnnotationExtension
+from web.ext.debug import DebugExtension
+
+# Get a reference to our Wiki root.
+from wiki.wiki import Wiki
+```
+
+Okay, admittedly, that last line is a little silly. Now update the `Application()` instantiation to reference our new root and extensions:
+
+```python
+# This is our WSGI application instance and extension configuration.
+app = Application(Wiki, extensions=[
+		AnnotationExtension(),
+		DebugExtension(),
+	])
+```
 
 ## Templates
 
