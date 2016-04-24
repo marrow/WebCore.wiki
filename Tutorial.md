@@ -111,7 +111,7 @@ And that's it.  We'll fill out these files as we go.
 
 This might be what would be considered the _controller_ in MVC terminology as typically used by web frameworks. Some, such as Pyramid, [refer to this as _view_](http://docs.pylonsproject.org/projects/pyramid/en/1.5-branch/designdefense.html#pyramid-gets-its-terminology-wrong-mvc) due to how tenuous it is applying the MVC pattern to the web. Django is a MVT (model-view-template) framework for similar reasons.
 
-WebCore uses _dispatch_, defaulting to [object dispatch](https://github.com/marrow/web.dispatch.object#readme), to look up an _endpoint_ to use for a given request using the root object you pass to `Application` as the starting point for the search.  An _endpoint_ may either be a callable, such as a plain function, instance method, or executable instance (a class with `__call__` method), or even a static value such as the `"Hi."` we're currently passing in.
+WebCore uses _dispatch_, defaulting to [object dispatch](https://github.com/marrow/web.dispatch.object#readme), to look up an _endpoint_ to use for a given request using the root object you pass to `Application` as the starting point for the search.  An _endpoint_ may either be a callable, such as a plain function, instance method, or executable instance (a class with `__call__` method), or even a static value such as the `"Hi."` we're currently passing in. These _endpoints_ represent web-accessible resources.
 
 Update `wiki.py` to contain the following:
 
@@ -154,7 +154,7 @@ This is exploiting a feature of the REPL shell where the variable `_` refers to 
 
 ![Example ptipython REPL shell output.](http://s.webcore.io/0G0x2h23392l/Screen%20Shot%202016-04-24%20at%2003.12.00.png)
 
-To exit the interactive shell press ⌃D, that is, the letter `D` while holding the "control key", and confirm.  Now let's wire this into our `run.py` file and see if we're redirected in a real browser. While we're at it, we can set up a few of the extensions we'll be using. Open `run.py` up and add the following imports to the top:
+To exit the interactive shell press ⌃D, that is, the letter `d` while holding the "control key", and confirm.  Now let's wire this into our `run.py` file and see if we're redirected in a real browser. While we're at it, we can set up a few of the extensions we'll be using. Open `run.py` up and add the following imports to the top:
 
 ```python
 # Get references to web framework extensions.
@@ -189,8 +189,57 @@ ERROR:web.core.application:__call__() takes 1 positional argument but 2 were giv
 127.0.0.1 - - [...] "GET /Home HTTP/1.1" 404 0
 ```
 
-We can see the redirection (302 response) on the request to the root, then it seems WebCore tried calling `Wiki.__call__` with an unknown argument, finally returning `404 Not Found` for `/Home`. Seems we haven't defined what `Home` is yet! As the root is the deepest object WebCore can find using object dispatch, and it's callable, the framework tries to pass the unknown path element as an argument, which fails. This is important to know; if you have a callable object unknown paths below that object will try to call it. This is doubly important if your `__call__` method accepts unlimited positional arguments by declaring `*args` (or similar single-star prefixed label) in your argument list, as suddenly there can be nothing missing below that object.  You would want to manually perform validation, in that case, and return `HTTPNotFound` if the unknown path is actually unknown.
+We can see the redirection (302 response) on the request to the root, then WebCore tried calling `Wiki.__call__` with an unknown argument, finally returning `404 Not Found` for `/Home`. Seems we haven't explicitly defined what `Home` is yet, and `__call__` doesn't know, either!
 
+This is a potentially confusing feature for new users, is very important to understand, and is best described as WebCore specifically searching for the deepest object, and if the deepest object is callable, it gets called. This is doubly important if your `__call__` method accepts unlimited positional arguments by declaring `*args` (or similar single-star prefixed label) in your argument list, as suddenly there can be nothing "missing" below that object.  You would want to manually perform validation, in that case, and return `HTTPNotFound` if the unknown path is actually unknown.
+
+With that out of the way, it's time to introduce...
+
+
+## Articles
+
+Now that we have a "web root", and it's trying to point the user at a default "Home" page, we need to inform WebCore how we want it to resolve child paths.  With the note from the end of the last section, you might think "hey, I can just add a 'page' argument to `__call__` and it'll be passed in, right?"  You'd be correct, that would potentially work, but remember the terminology we've used: `__call__` is an _endpoint_ representing the final destination for the request.
+
+Open up `article.py` and add the following, our initial basic `Article` object:
+
+```python
+class Article:
+	"""A wiki article."""
+	
+	def __init__(self, context, name):
+		self._name = name  # Save this for later.
+	
+	def __call__(self):
+		return "I'm an article named " + self._name
+```
+
+Then update the `wiki.py` file to import our article:
+
+```python
+from .article import Article
+```
+
+This uses a _package-relative import_ to avoid needing to reference the full path for every import within the same package, the _package_ being the `src/wiki` directory in our case.  Next, add this method to the `Wiki` class, remembering to match the class indentation level:
+
+```python
+def __getattr__(self, name):
+	return Article(self._ctx, name)
+```
+
+Looks like we're going to need that context object after all!  Remove the `pass` from the `__init__` method and assign the context to self to satisfy the fact we're trying to pass it to the `Article` constructor:
+
+```python
+def __init__(self, context=None):
+	self._ctx = context
+```
+
+The `__getattr__` method is a standard part of Python's class interface. It is called any time the language attempts to look up an attribute on the object that doesn't actually exist, giving your code a chance to intervene and redirect the lookup. In the event the attribute really, really doesn't exist, your code should `raise AttributeError()` to declare that attribute lookup failed; this will let WebCore continue and try other approaches to resolving the request. You can also raise an `HTTPException` subclass such as `HTTPNotFound`, but this approach will prevent the framework from attempting fallback or alternate dispatch approaches.
+
+If you refresh your browser, you'll notice that nothing has changed. This is normal; Python aggressively caches your code and actually makes true module reloading nearly impossible. To apply the changes, press ⌃C (control and `c`), then up arrow to recall the last command, and enter to re-run it. Refreshing now, you should see a very plain page with the sentence:
+
+> I'm an article named Home
+
+Success! It's a little bit spartan, though. Let's try getting a little HTML in there.
 
 
 ## Templates
