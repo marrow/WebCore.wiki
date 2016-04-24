@@ -116,11 +116,14 @@ WebCore uses _dispatch_, defaulting to [object dispatch](https://github.com/marr
 Update `wiki.py` to contain the following:
 
 ```python
-# WebOb HTTPException classes are frequently used.
+# HTTP status code exception for "302 Found" redirection.
 from webob.exc import HTTPFound
 
+
 class Wiki:
-	def __init__(self, context):
+	"""Basic multi-article editable wiki."""
+	
+	def __init__(self, context=None):
 		pass  # We don't use the context at all.
 	
 	def __call__(self):
@@ -128,11 +131,15 @@ class Wiki:
 		return HTTPFound(location='/Home')  # Redirect.
 ```
 
-This illustrates the basic protocol your endpoints will need to understand. First, we import an HTTP status code exception used later.  Next, we define a class we'll use as our root object, exposed to the web. At the start of a request the class constructor (`__init__`) is called and is passed the current `RequestContext` as its first positional argument. As noted, we don't need it, but if you did you might assign it to `self._ctx`.
+This illustrates the basic protocol your endpoints will need to understand. First, we import an HTTP status code exception used later.  Next, we define a class we'll use as our root object, exposed to the web. Python supports the idea of a "doc string", which is a string created without assignment as the first instruction in a new module, class, or function scope. We're using a triple-quoted string here, which lets the "documentation" easily flow across multiple lines without having to worry about line continuations, joining strings, etc. Documentation text like this is visible in IDEs, can be used by automatic documentation generators, and can be seen in a REPL shell by running `help(Wiki)`.
 
-Python doesn't like passing unknown arguments to functions. If you forget to include an initializer accepting that argument your application might seem to start, but you'll encounter a `TypeError` exception and `500 Internal Server Error` when attempting to access it.
+At the start of a request the class constructor (`__init__`) is called and is passed the current `RequestContext` as its first positional argument. As noted, we don't need it, but if you did you might assign it to `self._ctx`. Python doesn't like passing unknown arguments to functions, and since we don't even use it we default the value to `None` to make testing easier. If you forget to include an initializer accepting that argument your application might seem to start, but you'll encounter a `TypeError` exception and `500 Internal Server Error` when attempting to access it.
 
 The `__call__` method is the _callable endpoint_ used when the class itself is the target of the request; because we'll be using this as our root object, `__call__` here will be executed for any request to `/`.
+
+Save this file and run `ptipython` in your shell. The first time you run it you will be presented with an interface similar to the ordinary `python` REPL, but with 100% more color, a summary of some command shortcuts, and a status bar with additional keyboard shortcuts, similar to this:
+
+![The ptipython REPL shell.](http://s.webcore.io/0B1K453z181B/Screen%20Shot%202016-04-24%20at%2003.02.39.png)
 
 Let's wire this into our `run.py` file and see if we're redirected. While we're at it, let's set up a few of the extensions we'll be using. Open `run.py` up and add the following imports to the top:
 
