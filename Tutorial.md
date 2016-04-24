@@ -139,7 +139,7 @@ The `__call__` method is the _callable endpoint_ used when the class itself is t
 
 Save this file and run `ptipython` in your shell. The first time you run it you will be presented with an interface similar to the ordinary `python` REPL, but with 100% more color, a summary of some command shortcuts, and a status bar with additional keyboard shortcuts, similar to this:
 
-![The ptipython REPL shell.](http://s.webcore.io/0B1K453z181B/Screen%20Shot%202016-04-24%20at%2003.02.39.png)
+![The ptipython REPL shell.](http://s.webcore.io/1L0W2D1l1N06/Screen%20Shot%202016-04-24%20at%2003.02.39.png)
 
 Let's wire this into our `run.py` file and see if we're redirected. While we're at it, let's set up a few of the extensions we'll be using. Open `run.py` up and add the following imports to the top:
 
