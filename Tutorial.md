@@ -107,11 +107,11 @@ touch wiki/{article,extension,template,wiki}.py
 And that's it.  We'll fill out these files as we go.
 
 
-## Root Object
+## Wiki Root
 
-This might be what would be considered the _controller_ in MVC terminology as typically used by web frameworks. Some, such as Pyramid, [refer to this as _view_, instead](http://docs.pylonsproject.org/projects/pyramid/en/1.5-branch/designdefense.html#pyramid-gets-its-terminology-wrong-mvc) due to how tenuous it is applying the MVC pattern to the web. Django is a MVT (model-view-template) framework for similar reasons.
+This might be what would be considered the _controller_ in MVC terminology as typically used by web frameworks. Some, such as Pyramid, [refer to this as _view_](http://docs.pylonsproject.org/projects/pyramid/en/1.5-branch/designdefense.html#pyramid-gets-its-terminology-wrong-mvc) due to how tenuous it is applying the MVC pattern to the web. Django is a MVT (model-view-template) framework for similar reasons.
 
-WebCore uses _dispatch_, defaulting to [object dispatch](https://github.com/marrow/web.dispatch.object#readme), to look up an _endpoint_ to use for a given request using the root object you pass to `Application` as the starting point for the search.  An _endpoint_ may either be a callable such as a plain function, instance method, or executable instance (a class with `__call__` method), or even a static value such as the `"Hi."` we're currently passing in.
+WebCore uses _dispatch_, defaulting to [object dispatch](https://github.com/marrow/web.dispatch.object#readme), to look up an _endpoint_ to use for a given request using the root object you pass to `Application` as the starting point for the search.  An _endpoint_ may either be a callable, such as a plain function, instance method, or executable instance (a class with `__call__` method), or even a static value such as the `"Hi."` we're currently passing in.
 
 Update `wiki.py` to contain the following:
 
@@ -150,13 +150,11 @@ _()
 _.location
 ```
 
-This is exploiting a feature of the REPL shell where the variable `_` refers to the result of the previous expression, so when calling `_()` as a function, it's pointing at the instance of `Wiki` constructed on the line prior.  Similarly, `_.location` is referring to the `location` attribute (where to redirect to) of the returned `HTTPFound` object. Your output should be virtually identical, barring a different memory address for our instance, to:
+This is exploiting a feature of the REPL shell where the variable `_` refers to the result of the previous expression, so when calling `_()` as a function, it's pointing at the instance of `Wiki` constructed on the line prior.  Similarly, `_.location` is referring to the `location` attribute (where to redirect to) of the returned `HTTPFound` object. Your output should be virtually identical to the following, barring a different memory address for our instance:
 
 ![Example ptipython REPL shell output.](http://s.webcore.io/0G0x2h23392l/Screen%20Shot%202016-04-24%20at%2003.12.00.png)
 
-
-
-Let's wire this into our `run.py` file and see if we're redirected. While we're at it, let's set up a few of the extensions we'll be using. Open `run.py` up and add the following imports to the top:
+To exit the interactive shell press ⌃D, that is, the letter `D` while holding the "control key", and confirm.  Now let's wire this into our `run.py` file and see if we're redirected in a real browser. While we're at it, we can set up a few of the extensions we'll be using. Open `run.py` up and add the following imports to the top:
 
 ```python
 # Get references to web framework extensions.
@@ -176,6 +174,24 @@ app = Application(Wiki, extensions=[
 		DebugExtension(),
 	])
 ```
+
+Save the file, then run it as a Python script to start the development server:
+
+```
+python run.py
+```
+
+Open up your browser again (or refresh the existing tab you had open saying "Hi.") and... it's a blank page. If you look at the logs...
+
+```
+127.0.0.1 - - [...] "GET / HTTP/1.1" 302 0
+ERROR:web.core.application:__call__() takes 1 positional argument but 2 were given
+127.0.0.1 - - [...] "GET /Home HTTP/1.1" 404 0
+```
+
+We can see the redirection (302 response) on the request to the root, then it seems WebCore tried calling `Wiki.__call__` with an unknown argument, finally returning `404 Not Found` for `/Home`. Seems we haven't defined what `Home` is yet! As the root is the deepest object WebCore can find using object dispatch, and it's callable, the framework tries to pass the unknown path element as an argument, which fails. This is important to know; if you have a callable object unknown paths below that object will try to call it. This is doubly important if your `__call__` method accepts unlimited positional arguments by declaring `*args` (or similar single-star prefixed label) in your argument list, as suddenly there can be nothing missing below that object.  You would want to manually perform validation, in that case, and return `HTTPNotFound` if the unknown path is actually unknown.
+
+
 
 ## Templates
 
