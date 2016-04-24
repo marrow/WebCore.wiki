@@ -141,6 +141,21 @@ Save this file and run `ptipython` in your shell. The first time you run it you 
 
 ![The ptipython REPL shell.](http://s.webcore.io/1L0W2D1l1N06/Screen%20Shot%202016-04-24%20at%2003.02.39.png)
 
+We should be able to import our newly constructed `Wiki` class, instantiate it, then call it like WebCore would in order to inspect the result. Transcribe this one command at a time and watch for lines with red `Out` prefixes:
+
+```python
+from wiki.wiki import Wiki
+Wiki()
+_()
+_.location
+```
+
+This is exploiting a feature of the REPL shell where the variable `_` refers to the result of the previous expression, so when calling `_()` as a function, it's pointing at the instance of `Wiki` constructed on the line prior.  Similarly, `_.location` is referring to the `location` attribute (where to redirect to) of the returned `HTTPFound` object. Your output should be virtually identical, barring a different memory address for our instance, to:
+
+![Example ptipython REPL shell output.](http://s.webcore.io/0G0x2h23392l/Screen%20Shot%202016-04-24%20at%2003.12.00.png)
+
+
+
 Let's wire this into our `run.py` file and see if we're redirected. While we're at it, let's set up a few of the extensions we'll be using. Open `run.py` up and add the following imports to the top:
 
 ```python
