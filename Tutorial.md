@@ -50,9 +50,9 @@ We'll touch on or use each of these as we go... and we're ready to begin!
 
 ## Runner Creation
 
-The _entry point_ of WebCore is its `Application` class; it conducts the orchestra that is your application. You instantiate this class to configure the framework, and it is called by the web server to service each request. It speaks Python's [Web Server Gateway Interface](https://www.python.org/dev/peps/pep-3333/) protocol as an application allowing applications you develop to leverage the [large existing ecosystem](http://wsgi.org) of severs and server bridges. WebCore's self-organizing extension architecture can manage and integrate WSGI "middleware" components, and you can even embed other WSGI applications, too.
+The _entry point_ of WebCore is its `Application` class; it conducts the orchestra that is your application. You instantiate this class to configure the framework, and it is called by the web server to service each request. It speaks Python's [Web Server Gateway Interface](https://www.python.org/dev/peps/pep-3333/) protocol in the role of an application, allowing applications _you_ develop to leverage the [large existing ecosystem](http://wsgi.org) of severs and server bridges. WebCore's self-organizing extension architecture can manage and integrate WSGI "middleware" components, and you can even embed other WSGI applications, too.
 
-So, we're going to need an `Application` instance. Create a new file in the `src` folder within the environment, name it `run.py`, and populate it like this:
+We're first going to need an `Application` instance, then. Create a new file in the `src` folder within the environment, name it `run.py`, and populate it like this:
 
 ```python
 # Get a reference to the Application class.
@@ -63,7 +63,7 @@ app = Application("Hi.")
 
 # If we're run as the "main script", serve our application over HTTP.
 if __name__ == "__main__":
-	app.serve('waitress')
+	app.serve('wsgiref')
 ```
 
 The above is basically a long-form version of the minimal example from the README splitting the process into three clear steps: import, instantiate, serve. Currently we pass in `"Hi."` as our "website root", but we'll expand on this in the next section. For now, save the file out and run it in a shell:
@@ -78,16 +78,16 @@ This will invoke the Python interpreter from our project environment and execute
 serving on http://127.0.0.1:8080
 ```
 
-Now you can [open that link up](http://127.0.01:8080) in a browser and see your first live application saying hello. Before adding much to this file, however, we need to decide on how to structure it.
+Now you can [open that link up](http://127.0.01:8080) in a browser and see your first live application saying hello. Before adding much to this file, however, we need to decide on how to structure the project.
 
 
 ## Project Organization
 
 Small utility apps might be able to get away with storing all their code in a single file, but if you ever plan on coming back to your code to update it later it’s a substantially better idea to structure your code into logical components. A basic wiki, luckily, has very few components.
 
-Because WebCore is so absolutely minimal, it doesn't offer much in the way of restrictions on how you structure your _application code_. WebCore considers anything it executes within your code to be just that, "application code", excluding extensions, which are extensions. Internally some terms used may seem to relate to "model, view, controller" separation, and while WebCore can be used in that way, our example here will be a bit simpler. WebCore's concept of a view, for example, never directly communicates with application code, nor do extensions.
+Because WebCore is so absolutely minimal it doesn't offer much in the way of restrictions on how you structure your _application code_. WebCore considers anything it executes within your code to be just that, "application code", excluding extensions, which are extensions. Internally some terms used may seem to relate to "model, view, controller" separation, and while WebCore can be used in that way, our example here will be a bit simpler. WebCore's concept of a view, for example, never directly communicates with application code, nor do extensions.
 
-With that understanding, create a `wiki` folder under the `src` folder and `touch` (create empty) the following files under that `wiki` folder:
+With that understanding, which is elaborated on in the next section, create a `wiki` folder under the `src` folder and `touch` (create empty) the following files under that `wiki` folder:
 
 * `article.py` — code relating to individual wiki pages
 
@@ -97,7 +97,7 @@ With that understanding, create a `wiki` folder under the `src` folder and `touc
 
 * `wiki.py` — this will contain our "root" class
 
-This can be quickly accomplished with two terminal commands:
+This can be quickly accomplished with two terminal commands after stopping the current server by pressing ⌃C (that is, the `c` key while holding the control key):
 
 ```
 mkdir wiki
@@ -107,11 +107,11 @@ touch wiki/{article,extension,template,wiki}.py
 And that's it.  We'll fill out these files as we go.
 
 
-## Wiki Root
+### Wiki Root
 
-This might be what would be considered the _controller_ in MVC terminology as typically used by web frameworks. Some, such as Pyramid, [refer to this as _view_](http://docs.pylonsproject.org/projects/pyramid/en/1.5-branch/designdefense.html#pyramid-gets-its-terminology-wrong-mvc) due to how tenuous it is applying the MVC pattern to the web. Django is a MVT (model-view-template) framework for similar reasons.
+This might be considered the _controller_ in MVC terminology as typically used by web frameworks. Some, such as Pyramid, [refer to this as _view_](http://docs.pylonsproject.org/projects/pyramid/en/1.5-branch/designdefense.html#pyramid-gets-its-terminology-wrong-mvc) due to how tenuous it is applying the MVC pattern to the web. Django is a MVT (model-view-template) framework for similar reasons.  We leave this distinction up to you, as not all applications benefit from a rigid structure.
 
-WebCore uses _dispatch_, defaulting to [object dispatch](https://github.com/marrow/web.dispatch.object#readme), to look up an _endpoint_ to use for a given request using the root object you pass to `Application` as the starting point for the search.  An _endpoint_ may either be a callable, such as a plain function, instance method, or executable instance (a class with `__call__` method), or even a static value such as the `"Hi."` we're currently passing in. These _endpoints_ represent web-accessible resources.
+WebCore uses _dispatch_, defaulting to [object dispatch](https://github.com/marrow/web.dispatch.object#readme), to look up an _endpoint_ to use for a given request, using the root object you pass to `Application` as the starting point for the search.  An _endpoint_ may either be a callable, such as a plain function, instance method, or executable instance (a class with `__call__` method), or even a static value such as the `"Hi."` we're currently passing in. These _endpoints_ represent web-accessible _resources_.
 
 Update `wiki.py` to contain the following:
 
@@ -133,11 +133,11 @@ class Wiki:
 
 This illustrates the basic protocol your endpoints will need to understand. First, we import an HTTP status code exception used later.  Next, we define a class we'll use as our root object, exposed to the web. Python supports the idea of a "doc string", which is a string created without assignment as the first instruction in a new module, class, or function scope. We're using a triple-quoted string here, which lets the "documentation" easily flow across multiple lines without having to worry about line continuations, joining strings, etc. Documentation text like this is visible in IDEs, can be used by automatic documentation generators, and can be seen in a REPL shell by running `help(Wiki)`.
 
-At the start of a request the class constructor (`__init__`) is called and is passed the current `RequestContext` as its first positional argument. As noted, we don't need it, but if you did you might assign it to `self._ctx`. Python doesn't like passing unknown arguments to functions, and since we don't even use it we default the value to `None` to make testing easier. If you forget to include an initializer accepting that argument your application might seem to start, but you'll encounter a `TypeError` exception and `500 Internal Server Error` when attempting to access it.
+At the start of a request the class constructor (`__init__`) is called and is passed the current `RequestContext` as its first positional argument. As noted, we don't need it right now, but if you did you might assign it to `self._ctx`. Python doesn't like passing unknown arguments to functions, and since we don't even use it we default the value to `None` to make testing easier. If you forget to include an initializer accepting that argument your application might seem to start, but you'll encounter a `TypeError` exception and `500 Internal Server Error` when attempting to access it.
 
 The `__call__` method is the _callable endpoint_ used when the class itself is the target of the request; because we'll be using this as our root object, `__call__` here will be executed for any request to `/`.
 
-Save this file and run `ptipython` in your shell. The first time you run it you will be presented with an interface similar to the ordinary `python` REPL, but with 100% more color, a summary of some command shortcuts, and a status bar with additional keyboard shortcuts, similar to this:
+Save this file and run `ptipython` in your shell. Each time you run it you will be presented with an interface similar to the ordinary `python` REPL, but with 100% more color, a summary of some command shortcuts, and a status bar with additional keyboard shortcuts, similar to this:
 
 ![The ptipython REPL shell.](http://s.webcore.io/1L0W2D1l1N06/Screen%20Shot%202016-04-24%20at%2003.02.39.png)
 
@@ -154,7 +154,7 @@ This is exploiting a feature of the REPL shell where the variable `_` refers to 
 
 ![Example ptipython REPL shell output.](http://s.webcore.io/0G0x2h23392l/Screen%20Shot%202016-04-24%20at%2003.12.00.png)
 
-To exit the interactive shell press ⌃D, that is, the letter `d` while holding the "control key", and confirm.  Now let's wire this into our `run.py` file and see if we're redirected in a real browser. While we're at it, we can set up a few of the extensions we'll be using. Open `run.py` up and add the following imports to the top:
+To exit the interactive shell press ⌃D and confirm.  Now let's wire this into our `run.py` file and see if we're redirected in a real browser. While we're at it, we can set up a few of the extensions we'll be using. Open `run.py` up and add the following imports to the top:
 
 ```python
 # Get references to web framework extensions.
@@ -175,7 +175,7 @@ app = Application(Wiki, extensions=[
 	])
 ```
 
-Save the file, then run it as a Python script to start the development server:
+Save the file, then run it as a Python script to start the development server back up:
 
 ```
 python run.py
@@ -191,14 +191,14 @@ ERROR:web.core.application:__call__() takes 1 positional argument but 2 were giv
 
 We can see the redirection (302 response) on the request to the root, then WebCore tried calling `Wiki.__call__` with an unknown argument, finally returning `404 Not Found` for `/Home`. Seems we haven't explicitly defined what `Home` is yet, and `__call__` doesn't know, either!
 
-This is a potentially confusing feature for new users, is very important to understand, and is best described as WebCore specifically searching for the deepest object, and if the deepest object is callable, it gets called. This is doubly important if your `__call__` method accepts unlimited positional arguments by declaring `*args` (or similar single-star prefixed label) in your argument list, as suddenly there can be nothing "missing" below that object.  You would want to manually perform validation, in that case, and return `HTTPNotFound` if the unknown path is actually unknown.
+This is a potentially confusing feature for new users, is very important to understand, and is best described as WebCore specifically searching for the deepest object, and calling the deepest object found if it is callable. This is doubly important if your `__call__` method accepts unlimited positional arguments by declaring `*args` (or similar single-star prefixed label; a catch-all) in your argument list, as suddenly there can be nothing "missing" below that object.  You would want to manually perform validation, in that case, and return `HTTPNotFound` if the unknown path is actually unknown.
 
 With that out of the way, it's time to introduce...
 
 
 ## Articles
 
-Now that we have a "web root", and it's trying to point the user at a default "Home" page, we need to inform WebCore how we want it to resolve child paths.  With the note from the end of the last section, you might think "hey, I can just add a 'page' argument to `__call__` and it'll be passed in, right?"  You'd be correct, that would potentially work, but remember the terminology we've used: `__call__` is an _endpoint_ representing the final destination for the request.
+Now that we have a "web root", and it's trying to point the user at a default "Home" page, we need to inform WebCore how we want it to resolve child paths.  With the note from the end of the last section, you might think "hey, I can just add a 'page' argument to `__call__` and it'll be passed in, right?"  You'd be correct, that would potentially work, but remember the terminology we've used: `__call__` is an _endpoint_ representing the final destination for the request, and in the end you'll be able to do more than just read articles.
 
 Open up `article.py` and add the following, our initial basic `Article` object:
 
@@ -213,9 +213,10 @@ class Article:
 		return "I'm an article named " + self._name
 ```
 
-Then update the `wiki.py` file to import our article:
+Then update the `wiki.py` file to import it at the top:
 
 ```python
+# 
 from .article import Article
 ```
 
@@ -223,6 +224,7 @@ This uses a _package-relative import_ to avoid needing to reference the full pat
 
 ```python
 def __getattr__(self, name):
+	"""Look up an otherwise unknown child path.
 	return Article(self._ctx, name)
 ```
 
@@ -239,7 +241,7 @@ If you refresh your browser, you'll notice that nothing has changed. This is nor
 
 > I'm an article named Home
 
-Success! It's a little bit spartan, though. Let's try getting a little HTML in there.
+Success! You can even try out other paths to get similar results. It's a little bit spartan, though. Let's try getting a little HTML in there.
 
 
 ## Templates
