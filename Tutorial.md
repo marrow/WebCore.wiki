@@ -78,7 +78,7 @@ This will invoke the Python interpreter from our project environment and execute
 serving on http://127.0.0.1:8080
 ```
 
-Now you can [open that link up](http://127.0.01:8080) in a browser and see your first live application saying hello. Before adding much to this file, however, we need to decide on how to structure the project.
+Now you can [open that link up](http://127.0.0.1:8080) in a browser and see your first live application saying hello. Before adding much to this file, however, we need to decide on how to structure the project.
 
 
 ## Project Organization
