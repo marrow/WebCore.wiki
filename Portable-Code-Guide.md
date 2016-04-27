@@ -91,11 +91,11 @@ class SomeObject(object):
 		return "I'm a {}".format(self.__class__.__name__)
 	
 	if py3:
-		__str__ = __bytes__
-	else:
 		__str__ = __unicode__
+	else:
+		__str__ = __bytes__
 ```
 
-Unlike other suggestions which place the `if py3` conditional within a `__str__` method, testing the condition on each call (despite the fact the interpreter can't possibly change version between individual calls), this more efficient version conditionally defines the method in the first place.  Any object allowing binary representation **must** accept an encoding, defaulting to `utf-8`.
+Unlike other suggestions which place the `if py3` conditional within a `__str__` method, testing the condition on each call (despite the fact the interpreter can't possibly change version between individual calls), this more efficient version conditionally defines the method in the first place.  It won't make sense for all objects to have a `__bytes__` method, though any object allowing binary representation **must** accept an encoding, defaulting to `utf-8`.
 
 A "gotcha" here is that the `__repr__` is returning unicode strings. On Python 2 it is very, very important to make sure the result is ASCII-safe, i.e. doesn't contain extended characters. This illustrates the reason for the explicit `{!r}` "programmers' representation" (`repr`) formatting.
