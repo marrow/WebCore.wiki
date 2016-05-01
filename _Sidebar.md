@@ -1,11 +1,11 @@
-## General
+### GENERAL
 
 * [Tutorial](./Tutorial)
 
 * [Upgrading from WebCore 1](./Upgrading-from-WebCore-1)
 
 
-## Protocols and Interoperability
+### PROTOCOLS AND INTEROPERABILITY
 
 * [Portable Code Guide](./Portable-Code-Guide)
 
