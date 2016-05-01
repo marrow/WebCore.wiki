@@ -1,0 +1,1 @@
+WebCore and its associated documentation is Copyright © 2006-2016 Alice Bevan-McGregor and contributors.
