@@ -1,12 +1,10 @@
 ### GENERAL
 
 * [Tutorial](./Tutorial)
-
 * [Upgrading from WebCore 1](./Upgrading-from-WebCore-1)
 
 
 ### PROTOCOLS AND INTEROPERABILITY
 
 * [Portable Code Guide](./Portable-Code-Guide)
-
 * [Dispatch Protocol](./Dispatch-Protocol)
