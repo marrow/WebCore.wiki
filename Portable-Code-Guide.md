@@ -1,5 +1,3 @@
-## Introduction
-
 There's a strong tendency in the Python community to completely divorce Python 2 and Python 3. Proponents of such separation typically call them "different languages", and frown on code compatible with both, using the term "polyglot" as if the word were laced with poison. As if such compatibility is akin to writing code that is both Perl and Ruby at the same time. While we do not suggest applications developed using WebCore attempt cross-version compatibility, WebCore and all Marrow-supplied components should offer compatibility with both where possible.
 
 The Python 3000 project, which organized what would become Python 3, admittedly made a few mistakes. Some have been corrected in later versions (such as adding `__qualname__` in 3.3), others require a little understanding to adjust for to this day. The only potentially "breaking" changes are changes to the syntax of the language; everything else is just code that can be polyfilled, back-ported, etc. To ease in compatibility, tools such as `2to3` were created which machine translate your code from one version's expectations to the other's.
