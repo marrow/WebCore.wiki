@@ -318,9 +318,13 @@ Restart the development server and refresh to see the awesomeness that is HTML w
 : 	]
 ```
 
-This will include a Vanilla JS WYSIWYG editor styled after [Medium.com](http://www.medium.com/)'s editor. Update our `: def page` line to reference these default variables instead of the empty lists they currently use as defaults, and we can add the following after the `: yield`:
+This will include a Vanilla JS WYSIWYG editor styled after [Medium.com](http://www.medium.com/)'s editor.  Now we need to add our own custom script code. To do this we're going to provide our own "footer" to override `default_footer`, since our `<script>` tag should come at the end of the page, just prior to `</body>`.
+
+Add the following function above our `: def page` page template:
 
 ```html
+: def wiki_footer styles=[], scripts=[]
+	: use default_footer styles, scripts
 <script>
 	var lastEdit = null,
 		editor = new MediumEditor('article', {
@@ -344,7 +348,10 @@ This will include a Vanilla JS WYSIWYG editor styled after [Medium.com](http://w
 				}),
 	}});
 </script>
+: end
 ```
+
+Then update the `footer=default_footer` reference on the page template to point instead at our `wiki_footer`.
 
 Now restart the application and refresh again; behold, a beautifually editable page. Click, start typing, select some text. Try typing a list naturally (starting with `1.` for a numeric list, or `* ` / `- ` to start a bulleted list), with placeholder for page title and body if missing.
 
