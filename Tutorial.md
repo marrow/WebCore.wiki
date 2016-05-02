@@ -209,14 +209,14 @@ class Article:
 	def __init__(self, context, name):
 		self._name = name  # Save this for later.
 	
-	def __call__(self):
+	def __call__(self, _METHOD='GET'):
 		return "I'm an article named " + self._name
 ```
 
 Then update the `wiki.py` file to import it at the top:
 
 ```python
-# 
+# Get a reference to our Artlce handler.
 from .article import Article
 ```
 
@@ -224,7 +224,7 @@ This uses a _package-relative import_ to avoid needing to reference the full pat
 
 ```python
 def __getattr__(self, name):
-	"""Look up an otherwise unknown child path.
+	"""Look up an otherwise unknown child path."""
 	return Article(self._ctx, name)
 ```
 
@@ -245,6 +245,113 @@ Success! You can even try out other paths to get similar results. It's a little 
 
 
 ## Templates
+ 
+Now that we plan on using templates, we're going to dig into the `cinje` template engine package a bit. [According to its README](https://github.com/marrow/cinje) now that it's installed, all that should be nessicary is to `import cinje` prior to any attempt to import a template function from one of our cinje-encoded template modules.  The easiest place to accomplish this is in the `run.py` file.  Add this import prior to the `wiki` imports:
+
+```python
+# Register the cinje template encoding.
+import cinje
+```
+
+With that out of the way, let's open up `template.py` and add our page template, which our other templates will use:
+
+```python
+# encoding: cinje
+
+# Get the standard HTML5 page template.
+: from cinje.std.html import page as _page, default_header, default_footer
+
+
+: def page title, header=default_header, footer=default_footer, metadata=[], styles=[], scripts=[], **attributes
+	: """The outermost Wiki page template."""
+	: using _page title, header=header, footer=footer, metadata=metadata, styles=styles, scripts=scripts, **attributes
+		: yield
+	: end
+: end
+```
+
+As the comments describe, we wrap the call to the standard HTML5 page template. This will allow us to add various bits of metadata, JavaScript, and CSS to our pages later. The template for a single page might be:
+
+
+```python
+: def article title, content
+	: """The presentation for a single article."""
+	: using page "Wiki: " + title, lang="en"
+
+		<article>
+			# The least secure approach possible.
+			#{content}
+		</article>
+
+	: end
+: end
+```
+
+This defines a template function accepting a title and chunk of content, which passes a modified title along to the overall page template, defines that the content is in English, then emits the content as raw HTML within an `<article>` tag. That's it. Now to make use of this we will need to import the function we just defined.
+
+Open up `article.py` once more and add the following import after the rest:
+
+```python
+# Get a reference to our template function.
+from .template import article
+```
+
+Now we can update the handler to use the template. It can be replaced with:
+
+```python
+def __call__(self):
+	return article(self._name, "<h1>I'm an article named " + self._name + "!</h1>")
+```
+
+Restart the development server and refresh to see the awesomeness that is HTML with a title tag. It's still a bit spartan, and certainly lacking in interactivity, so let's get the ball rolling on making the page editable. Add the following to `template.py` above the `: def page` function declaration:
+
+```python
+: default_scripts = [
+: 		'https://cdn.jsdelivr.net/medium-editor/5.16.1/js/medium-editor.min.js',
+: 		'http://varunraj.in/medium-editor-autolist/dist/autolist.min.js',
+: 		'https://smiled0g.github.io/medium-editor-multi-placeholders-plugin/dist/medium-editor-multi-placeholders-plugin.min.js',
+: 		'http://ionicabizau.github.io/medium-editor-markdown/dist/me-markdown.standalone.min.js',
+: 		'https://raw.githubusercontent.com/pyrsmk/RIP/master/RIP.min.js',
+: 	]
+: default_styles = [
+: 		'https://cdn.jsdelivr.net/g/medium-editor@5.16.1(css/medium-editor.min.css+css/themes/tim.min.css)',
+: 	]
+```
+
+This will include a Vanilla JS WYSIWYG editor styled after [Medium.com](http://www.medium.com/)'s editor. Update our `: def page` line to reference these default variables instead of the empty lists they currently use as defaults, and we can add the following after the `: yield`:
+
+```html
+<script>
+	var lastEdit = null,
+		editor = new MediumEditor('article', {
+		extensions: {
+			autolist: new AutoList(),
+			multi_placeholder: new MediumEditorMultiPlaceholders({
+					placeholders: [
+						{tag: 'h1', text: "Article Title"},
+						{tag: 'p', text: "Enter your article content here."
+					],
+				}),
+			markdown: new MeMarkdown(function(text) {
+					// Cancel any pending edit.
+					window.clearTimeout(lastEdit);
+					
+					// Wait 500ms before actually saving.
+					lastEdit = window.setTimeout(function() {
+						// Save the change with the server.
+						RIP.POST(window.location.pathname, {content: text});
+					}, 500);
+				}),
+	}});
+</script>
+```
+
+Now restart the application and refresh again; behold, a beautifually editable page. Click, start typing, select some text. Try typing a list naturally (starting with `1.` for a numeric list, or `* ` / `- ` to start a bulleted list), with placeholder for page title and body if missing.
+
+The mystery as to the earlier `_METHOD` argument defined for our `Article` class' `__call__` is resolved: the `RIP` library (0.4kb) we are using uses this to pass the REST verb.
+
+Now we need somewhere to save the data.
+
 
 ## Persisting Data
 
