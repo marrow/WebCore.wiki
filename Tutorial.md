@@ -333,7 +333,7 @@ Add the following function above our `: def page` page template:
 			multi_placeholder: new MediumEditorMultiPlaceholders({
 					placeholders: [
 						{tag: 'h1', text: "Article Title"},
-						{tag: 'p', text: "Enter your article content here."
+						{tag: 'p', text: "Enter your article content here."},
 					],
 				}),
 			markdown: new MeMarkdown(function(text) {
