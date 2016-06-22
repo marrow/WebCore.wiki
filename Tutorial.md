@@ -303,7 +303,30 @@ def __call__(self):
 	return article(self._name, "<h1>I'm an article named " + self._name + "!</h1>")
 ```
 
-Restart the development server and refresh to see the awesomeness that is HTML with a title tag. It's still a bit spartan, and certainly lacking in interactivity, so let's get the ball rolling on making the page editable. Add the following to `template.py` above the `: def page` function declaration:
+Restart the development server and refresh to see the awesomeness that is HTML with a title tag. It's still a bit spartan, and certainly lacking in interactivity, so let's get the ball rolling on making the page editable.
+
+
+---
+
+> Note: Here be boogs.  Heavy construction underway.
+
+## Static Assets
+
+```python
+class Root:
+	if __debug__:
+		try:
+			public = static(join(dirname(__file__), 'public'))
+		except:
+			pass
+	
+	...
+```
+
+
+
+
+Add the following to `template.py` above the `: def page` function declaration:
 
 ```python
 : default_scripts = [
