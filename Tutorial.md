@@ -31,9 +31,11 @@ Now that we have a project we can install packages into, let's get the package m
 ```
 pip install -U setuptools pip
 pip install "WebCore[development]" cinje pymongo
+pip install git+https://github.com/marrow/web.db.git
+pip install git+https://github.com/marrow/mongo.git
 ```
 
-Quotes are needed because of the brackets, which most shells will attempt to interpret as an expansion (like a wildcard), which won't work. See the README for a list of the tags that can be used there. What might seem to be "a lot" of packages will have been installed.  The highlights include:
+Quotes are needed because of the brackets, which most shells will attempt to interpret as an expansion (like a wildcard), which won't work. See the README for a list of the tags that can be used there. What might seem to be "a lot" of packages will have been installed.  (This includes two packages installed directly from git; these are unreleased as of the time of writing, providing generalized database access to WebCore applications.)  The highlights include:
 
 * [WebOb](http://docs.webob.org) which WebCore uses to provide `context.request` and `context.response` objects, as well as the library implementing HTTP status code exceptions. Its documentation will be generally useful to keep handy.
 
@@ -87,7 +89,7 @@ Small utility apps might be able to get away with storing all their code in a si
 
 Because WebCore is so absolutely minimal it doesn't offer much in the way of restrictions on how you structure your _application code_. WebCore considers anything it executes within your code to be just that, "application code", excluding extensions, which are extensions. Internally some terms used may seem to relate to "model, view, controller" separation, and while WebCore can be used in that way, our example here will be a bit simpler. WebCore's concept of a view, for example, never directly communicates with application code, nor do extensions.
 
-With that understanding, which is elaborated on in the next section, create a `wiki` folder under the `src` folder and `touch` (create empty) the following files under that `wiki` folder:
+With that understanding, which is elaborated on in the next section, create a `wiki` folder under the `src` folder, with a `public` folder under the `wiki` one, and `touch` (create empty) the following files under that `wiki` folder:
 
 * `article.py` — code relating to individual wiki pages
 
@@ -100,7 +102,7 @@ With that understanding, which is elaborated on in the next section, create a `w
 This can be quickly accomplished with two terminal commands after stopping the current server by pressing ⌃C (that is, the `c` key while holding the control key):
 
 ```
-mkdir wiki
+mkdir -p wiki/public
 touch wiki/{article,extension,template,wiki}.py
 ```
 
@@ -306,39 +308,43 @@ def __call__(self):
 Restart the development server and refresh to see the awesomeness that is HTML with a title tag. It's still a bit spartan, and certainly lacking in interactivity, so let's get the ball rolling on making the page editable.
 
 
----
-
-> Note: Here be boogs.  Heavy construction underway.
-
 ## Static Assets
 
+Now that we want to add interactivity to our application we'll need a place to serve static assets from.  We can add to the `Wiki` class to allow our files to be served in development. In production you would tell Nginx or other front-end server to serve files from this directory or distribute them on a CDN. For more complicated setups you can use [WebAssets](https://webassets.readthedocs.io) to build, combine, and optimize your files.  Add the following import to the top of `wiki.py`:
+
 ```python
-class Root:
-	if __debug__:
-		try:
-			public = static(join(dirname(__file__), 'public'))
-		except:
-			pass
-	
-	...
+# Static file serving for development.
+if __debug__:
+	from web.app.static import static
 ```
 
+Then add the following to the `Wiki` class, above the `__init__` method:
+
+```python
+if __debug__:
+	try:
+		public = static(join(dirname(__file__), 'public'))
+	except:
+		pass
+```
+
+And you're done.
 
 
+## Adding Interaction
+
+First you'll want to download the following files into the `public` folder, with the given names:
+
+* [medium-editor.min.js](https://cdn.jsdelivr.net/medium-editor/5.16.1/js/medium-editor.min.js)
+* [autolist.min.js](http://varunraj.in/medium-editor-autolist/dist/autolist.min.js)
+* [RIP.min.js](https://raw.githubusercontent.com/pyrsmk/RIP/master/RIP.min.js)
+* [styles.css](https://cdn.jsdelivr.net/g/medium-editor@5.16.1(css/medium-editor.min.css+css/themes/tim.min.css))
 
 Add the following to `template.py` above the `: def page` function declaration:
 
 ```python
-: default_scripts = [
-: 		'https://cdn.jsdelivr.net/medium-editor/5.16.1/js/medium-editor.min.js',
-: 		'http://varunraj.in/medium-editor-autolist/dist/autolist.min.js',
-: 		'https://smiled0g.github.io/medium-editor-multi-placeholders-plugin/dist/medium-editor-multi-placeholders-plugin.min.js',
-: 		'http://ionicabizau.github.io/medium-editor-markdown/dist/me-markdown.standalone.min.js',
-: 		'https://raw.githubusercontent.com/pyrsmk/RIP/master/RIP.min.js',
-: 	]
-: default_styles = [
-: 		'https://cdn.jsdelivr.net/g/medium-editor@5.16.1(css/medium-editor.min.css+css/themes/tim.min.css)',
-: 	]
+: default_scripts = ['/public/{}.min.js'.format(i) for i in ('medium-editor', 'autolist', 'RIP')]
+: default_styles = ['/public/styles.css']
 ```
 
 This will include a Vanilla JS WYSIWYG editor styled after [Medium.com](http://www.medium.com/)'s editor.  Now we need to add our own custom script code. To do this we're going to provide our own "footer" to override `default_footer`, since our `<script>` tag should come at the end of the page, just prior to `</body>`.
@@ -351,24 +357,20 @@ Add the following function above our `: def page` page template:
 <script>
 	var lastEdit = null,
 		editor = new MediumEditor('article', {
+		placeholder: {text: "Enter your article text here.", hideOnClick: true},
 		extensions: {
 			autolist: new AutoList(),
-			multi_placeholder: new MediumEditorMultiPlaceholders({
-					placeholders: [
-						{tag: 'h1', text: "Article Title"},
-						{tag: 'p', text: "Enter your article content here."},
-					],
-				}),
-			markdown: new MeMarkdown(function(text) {
-					// Cancel any pending edit.
-					window.clearTimeout(lastEdit);
-					
-					// Wait 500ms before actually saving.
-					lastEdit = window.setTimeout(function() {
-						// Save the change with the server.
-						RIP.POST(window.location.pathname, {content: text});
-					}, 500);
-				}),
+		}});
+		editor.subscribe('editableInput', function(event, editable) {
+			// Clear any existing pending save.
+			if ( lastEdit ) window.clearTimeout(lastEdit);
+			
+			// Wait 500ms before actually saving.
+			lastEdit = window.setTimeout(function() {
+				// Save the change with the server.
+				RIP.POST(window.location.pathname, {content: editable.getContent()});
+			}, 500);
+		});
 	}});
 </script>
 : end
