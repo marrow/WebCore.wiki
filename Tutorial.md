@@ -31,6 +31,7 @@ Now that we have a project we can install packages into, let's get the package m
 ```
 pip install -U setuptools pip
 pip install "WebCore[development]" cinje pymongo
+pip install git+https://github.com/marrow/web.dispatch.resource.git
 pip install git+https://github.com/marrow/web.db.git
 pip install git+https://github.com/marrow/mongo.git
 ```
@@ -54,7 +55,7 @@ We'll touch on or use each of these as we go... and we're ready to begin!
 
 The _entry point_ of WebCore is its `Application` class; it conducts the orchestra that is your application. You instantiate this class to configure the framework, and it is called by the web server to service each request. It speaks Python's [Web Server Gateway Interface](https://www.python.org/dev/peps/pep-3333/) protocol in the role of an application, allowing applications _you_ develop to leverage the [large existing ecosystem](http://wsgi.org) of severs and server bridges. WebCore's self-organizing extension architecture can manage and integrate WSGI "middleware" components, and you can even embed other WSGI applications, too.
 
-We're first going to need an `Application` instance, then. Create a new file in the `src` folder within the environment, name it `run.py`, and populate it like this:
+We're first going to need an `Application` instance, then. Create a new file in the `src` folder (changing your terminal's working folder to that directory, too) within the environment, name it `run.py`, and populate it like this:
 
 ```python
 # Get a reference to the Application class.
