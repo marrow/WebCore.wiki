@@ -1,5 +1,13 @@
 Predicate-based security for your applications, extensions, and reusable components.
 
+* This extension requires [**Python 3**](https://www.python.org/).
+* This extension has **no external package dependencies**.
+* This extension is available with the name `acl` in the `web.ext` namespace.
+* This extension adds the following variables to the context:
+	* `acl`
+* This extension uses namespaced plugins from:
+	* `web.acl.predicate`
+
 1. [**Introduction**](#introduction)
 	1. [Requirements](#requirements)
 	2. [Operation](#operation)
@@ -21,12 +29,6 @@ have the value of their `__acl__` attribute evaluated, if present.
 Also provided are a stock set of _predicates_ which allow for basic boolean logic, various nesting patterns, and
 provide building blocks for more complex behaviour. It is preferred to access these via the `where` helper object,
 whose attributes (also provided as a mapping) are the names of `entry_points` registered plugins.
-
-
-### Requirements
-
-* This extension requires [**Python 3**](https://www.python.org/).
-* This extension has **no external package dependencies**.
 
 
 ### Operation
