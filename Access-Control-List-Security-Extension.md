@@ -6,8 +6,8 @@ Predicate-based security for your applications, extensions, and reusable compone
 	3. [Predicates](#predicates)
 2. [**Usage**](#usage)
 	1. [Enabling the Extension](#enabling-the-extension)
-		1. [Imperative Configuration](#imperative-configuration)
-		2. [Declarative Configuration](#declarative-configuration)
+		1. [_Imperative Configuration_](#imperative-configuration)
+		2. [_Declarative Configuration_](#declarative-configuration)
 	2. [Defining ACLs](#defining-acls)
 
 
