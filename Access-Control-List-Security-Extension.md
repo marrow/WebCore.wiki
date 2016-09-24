@@ -25,7 +25,8 @@ whose attributes (also provided as a mapping) are the names of `entry_points` re
 
 ### Requirements
 
-This extension has no external dependencies.
+* This extension requires [**Python 3**](https://www.python.org/).
+* This extension has **no external package dependencies**.
 
 
 ### Operation
