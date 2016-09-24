@@ -1,5 +1,3 @@
-# Access Control List Security Extension
-
 Predicate-based security for your applications, extensions, and reusable components.
 
 
