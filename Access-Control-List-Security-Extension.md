@@ -1,5 +1,15 @@
 Predicate-based security for your applications, extensions, and reusable components.
 
+1. [**Introduction**](#introduction)
+	1. [Requirements](#requirements)
+	2. [Operation](#operation)
+	3. [Predicates](#predicates)
+2. [**Usage**](#usage)
+	1. [Enabling the Extension](#enabling-the-extension)
+		1. [Imperative Configuration](#imperative-configuration)
+		2. [Declarative Configuration](#declarative-configuration)
+	2. [Defining ACLs](#defining-acls)
+
 
 ## Introduction
 
