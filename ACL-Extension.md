@@ -1,0 +1,167 @@
+# Access Control List Security Extension
+
+Predicate-based security for your applications, extensions, and reusable components.
+
+
+## Introduction
+
+This extension provides a method of collecting rules from objects during dispatch descent and subsequently evaluating
+them. This serves the purpose of an access cotrol list (ACL) by allowing these rules to grant access (return `True`),
+explicitly deny access (return `False`), or abstain (return `None`). Additionally, values returned from endpoints will
+have the value of their `__acl__` attribute evaluated, if present.
+
+Also provided are a stock set of _predicates_ which allow for basic boolean logic, various nesting patterns, and
+provide building blocks for more complex behaviour. It is preferred to access these via the `where` helper object,
+whose attributes (also provided as a mapping) are the names of `entry_points` registered plugins.
+
+
+### Requirements
+
+This extension has no external dependencies.
+
+
+### Operation
+
+On any endpoint or object leading to an endpoint during _dispatch_, define an `__acl__` attribute or property which
+provides an iterable (`set`, `list`, `tuple`, generator, etc.) of _predicate_ objects. Objects may also optionally
+specify an `__acl_inherit__` attribute or property, which, if _falsy_, will clear the ACL that had been built so far
+for the request.
+
+After a final endpoint has been reached, these rules are evaluated in turn (using the `First` predicate), passing the
+request context as their first argument.  Each is called until one either returns `True` to indicate permission has
+been explicitly granted, or returns `False` to indicate permission has been explicitly denied. If no predicates decide
+to have an opinion, the default action is configurable.
+
+
+### Predicates
+
+A _predicate_ is any callable object that optionally accepts a context as its first positional parameter. One might
+look like:
+
+```python
+def always(context=None):
+	return True
+```
+
+That's it, really. The provided built-in ones are class-based, but the process is the same even if the method has a
+strange name like `__call__`.
+
+
+## Usage
+
+### Enabling the Extension
+
+Before utilizing access control list functionality in your own application you must first enable the extension.
+
+Regardless of configuration route chosen rules may be specified as strings, classes, or callables. Strings are
+resolved using the `web.acl.predicate` `entry_point` namespace and further processed. Classes (either directly, or
+loaded by plugin name) are instantiated without arguments and their instance used.
+
+
+#### Imperative Configuration
+
+Applications using code to explicitly construct the WebCore `Application` object, but with no particular custom base
+ruleset needed, can pass the extension by name. It will be loaded using its `entry_points` plugin reference.
+
+```python
+app = Application("Hi.", extensions=['acl'])
+```
+
+Applications with a more strict configuration may wish to specify a default rule of `never`. Import the extension
+yourself, and specify a default rule.
+
+```python
+from web.ext.acl import ACLExtension, when
+
+app = Application("Hi.", extensions=[ACLExtension(default=when.never)])
+```
+
+More complex arrangements can be had by specifying rules positionally (their order will be preserved) or by passing a
+`policy` iterable by name. These may be combined with the `default` named argument, with them being combined as
+`positional` + `policy` + `default`.
+
+
+#### Declarative Configuration
+
+Using a JSON or YAML-based configuration, you would define your application's `extensions` section either with the
+bare extension declared:
+
+```yaml
+application:
+	root: "Hi."
+	
+	extensions:
+		acl:
+```
+
+Or, specify a default policy by treating the `acl` entry as an array:
+
+```yaml
+application:
+	root: "Hi."
+	
+	extensions:
+		acl:
+			- never
+```
+
+By specifying a singular `default` explicitly:
+
+```yaml
+application:
+	root: "Hi."
+	
+	extensions:
+		acl:
+			default: never
+```
+
+Or, finally, by specifying the `policy`, which must be an array, explicitly:
+
+```yaml
+application:
+	root: "Hi."
+	
+	extensions:
+		acl:
+			policy:
+				- never
+```
+
+Use of `policy` and `default` may be combined, with the default appended to the given policy.
+
+
+### Defining ACLs
+
+Note: We'll be using [object dispatch](https://github.com/marrow/web.dispatch.object/) for these examples.
+
+First, you're going to need to `from web.ext.acl import when` to get easy access to predicates. For intermediary nodes
+in descent, such as a "root controller with method" arrangement, you can define an `__acl__` attribute:
+
+```python
+class PermissiveController:
+	__acl__ = [when.always]
+	
+	def __init__(self, context):
+		pass
+	
+	def __call__(self):
+		return "Hi."
+```
+
+Second, you can use the `when` predicate accessor as a decorator, defining the predicates for an object as positional
+parameters:
+
+```python
+@when(when.never)
+class SecureController:
+	def __init__(self, context):
+		pass
+	
+	@when(when.always, inherit=False)
+	def insecure_resource(self):
+		return "Yo."
+	
+	def __call__(self):
+		return "Hi."
+```
