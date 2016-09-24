@@ -17,6 +17,9 @@ Predicate-based security for your applications, extensions, and reusable compone
 		1. [_Imperative Configuration_](#imperative-configuration)
 		2. [_Declarative Configuration_](#declarative-configuration)
 	2. [Defining ACLs](#defining-acls)
+		1. [_Explicit Usage_](#explicit-usage)
+		2. [_Decoration_](#decoration)
+		3. [_Endpoint Return Values_](#endpoint-return-values)
 
 
 # Introduction
