@@ -1,7 +1,7 @@
 Predicate-based security for your applications, extensions, and reusable components.
 
-* This extension is available in `WebCore>=2.0.3,<3.0.0`.
-* This extension requires [**Python 3**](https://www.python.org/).
+* This extension is **available in** `WebCore>=2.0.3,<3.0.0`.
+* This extension **requires [Python 3](https://www.python.org/)**.
 * This extension has **no external package dependencies**.
 * This extension is **available with the name** `acl` in the `web.ext` namespace.
 * This extension adds the following **context attributes**:
