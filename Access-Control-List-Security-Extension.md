@@ -1,6 +1,6 @@
 Predicate-based security for your applications, extensions, and reusable components.
 
-* This extension is **available in**: `WebCore>=2.0.3,<3.0.0`
+* This extension is **available in**: `WebCore>=2.0.3,<2.1.0`
 * This extension **requires [Python 3](https://www.python.org/)**.
 * This extension has **no external package dependencies**.
 * This extension is **available with the name** `acl` in the `web.ext` namespace.
@@ -10,7 +10,6 @@ Predicate-based security for your applications, extensions, and reusable compone
 	* `web.acl.predicate`
 
 1. [**Introduction**](#introduction)
-	1. [Requirements](#requirements)
 	2. [Operation](#operation)
 	3. [Predicates](#predicates)
 2. [**Usage**](#usage)
@@ -20,7 +19,7 @@ Predicate-based security for your applications, extensions, and reusable compone
 	2. [Defining ACLs](#defining-acls)
 
 
-## Introduction
+# Introduction
 
 This extension provides a method of collecting rules from objects during dispatch descent and subsequently evaluating
 them. This serves the purpose of an access cotrol list (ACL) by allowing these rules to grant access (return `True`),
@@ -32,7 +31,7 @@ provide building blocks for more complex behaviour. It is preferred to access th
 whose attributes (also provided as a mapping) are the names of `entry_points` registered plugins.
 
 
-### Operation
+## Operation
 
 On any endpoint or object leading to an endpoint during _dispatch_, define an `__acl__` attribute or property which
 provides an iterable (`set`, `list`, `tuple`, generator, etc.) of _predicate_ objects. Objects may also optionally
@@ -45,7 +44,7 @@ been explicitly granted, or returns `False` to indicate permission has been expl
 to have an opinion, the default action is configurable.
 
 
-### Predicates
+## Predicates
 
 A _predicate_ is any callable object that optionally accepts a context as its first positional parameter. One might
 look like:
@@ -59,9 +58,9 @@ That's it, really. The provided built-in ones are class-based, but the process i
 strange name like `__call__`.
 
 
-## Usage
+# Usage
 
-### Enabling the Extension
+## Enabling the Extension
 
 Before utilizing access control list functionality in your own application you must first enable the extension.
 
@@ -70,7 +69,7 @@ resolved using the `web.acl.predicate` `entry_point` namespace and further proce
 loaded by plugin name) are instantiated without arguments and their instance used.
 
 
-#### Imperative Configuration
+### Imperative Configuration
 
 Applications using code to explicitly construct the WebCore `Application` object, but with no particular custom base
 ruleset needed, can pass the extension by name. It will be loaded using its `entry_points` plugin reference.
@@ -93,7 +92,7 @@ More complex arrangements can be had by specifying rules positionally (their ord
 `positional` + `policy` + `default`.
 
 
-#### Declarative Configuration
+### Declarative Configuration
 
 Using a JSON or YAML-based configuration, you would define your application's `extensions` section either with the
 bare extension declared:
@@ -143,12 +142,16 @@ application:
 Use of `policy` and `default` may be combined, with the default appended to the given policy.
 
 
-### Defining ACLs
+## Defining ACLs
 
 Note: We'll be using [object dispatch](https://github.com/marrow/web.dispatch.object/) for these examples.
 
-First, you're going to need to `from web.ext.acl import when` to get easy access to predicates. For intermediary nodes
-in descent, such as a "root controller with method" arrangement, you can define an `__acl__` attribute:
+First, you're going to need to `from web.ext.acl import when` to get easy access to predicates.
+
+
+### Explicit Usage
+
+Define an iterable of predicates using the `__acl__` attribute.
 
 ```python
 class PermissiveController:
@@ -161,8 +164,13 @@ class PermissiveController:
 		return "Hi."
 ```
 
-Second, you can use the `when` predicate accessor as a decorator, defining the predicates for an object as positional
-parameters:
+For intermediary nodes in descent and return values, such as a "root controller with method" arrangement, you can
+define an `__acl__` attribute. The contents of this attribute is collected during processing of dispatch events.
+
+
+### Decoration
+
+Using the `when` utility as a decorator or decorator generator.
 
 ```python
 @when(when.never)
@@ -177,3 +185,23 @@ class SecureController:
 	def __call__(self):
 		return "Hi."
 ```
+
+You can use the `when` predicate accessor as a decorator, defining the predicates for an object as positional
+parameters.  The result of calling `when` can be saved used later as a decorator by itself, or as a filter to set that
+attribute on other objects.
+
+
+### Endpoint Return Values
+
+Controlling access to information, not just endpoints.
+
+```python
+class Thing:
+	__acl__ = [when.never]
+
+
+def endpoint(context):
+	return Thing()
+```
+
+In this example, `Thing` will not allow itself to be returned by an endpoint. This process is not recursive.
