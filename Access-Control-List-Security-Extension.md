@@ -2,10 +2,10 @@ Predicate-based security for your applications, extensions, and reusable compone
 
 * This extension requires [**Python 3**](https://www.python.org/).
 * This extension has **no external package dependencies**.
-* This extension is available with the name `acl` in the `web.ext` namespace.
-* This extension adds the following variables to the context:
+* This extension is **available with the name** `acl` in the `web.ext` namespace.
+* This extension adds the following **context attributes**:
 	* `acl`
-* This extension uses namespaced plugins from:
+* This extension uses **namespaced plugins** from:
 	* `web.acl.predicate`
 
 1. [**Introduction**](#introduction)
