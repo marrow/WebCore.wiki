@@ -208,3 +208,45 @@ def endpoint(context):
 ```
 
 In this example, `Thing` will not allow itself to be returned by an endpoint. This process is not recursive.
+
+
+# Extending
+
+Defining new predicates is fairly straightforward given the very simple interface. However, because many demands of
+predicates can be resolved entirely by comparison against a value from the request context, two predicate factories
+are provided. These can be used on-demand, or the result can be saved for repeated use later.
+
+
+### Context Value Matches
+
+Grant or deny access based on a value from the context matching one of several possible values.
+
+```python
+deny_console = when.matches(False, 'request.client_addr', None)
+local = when.matches(True, 'request.remote_addr', '127.0.0.1', '::1')
+
+@when(deny_console, local, when.matches(True, 'user.admin', True))
+def endpoint(context):
+	return "Hi."
+```
+
+This will grant access to local users and those with the `user.admin` flag equal to `True`, as retrieved from the
+context. The `local` predicate has been saved for subsequent use, and demonstrates comparing against any of a number
+of allowable values. The first argument is the intended predicate result if a match is made, the second is the value
+to traverse and compare, and any remaining arguments are treated as acceptable values.
+
+
+### Context Value Contains
+
+Grant or deny access based on a value from the context containing one of several possible values.
+
+```python
+role = when.contains.partial(True, 'user.role')
+
+@when(role('admin', 'editor'))
+def endpoint(context):
+	return "Hi."
+```
+
+This allows you to easily compare against containers such as lists and sets. Also demonstrataed is the ability to
+"partially apply" a predicate, that is, apply some arguments, then apply the rest later.
