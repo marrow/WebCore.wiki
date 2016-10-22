@@ -3,6 +3,10 @@
 1. [**General Python Guidelines**](#general-python-guidelines)
 2. [**Extensions**](#extensions)
    1. [Philosophical Guidelines](#philosophical-guidelines)
+   2. [Naming Conventions](#naming-conventions)
+   3. [Extension Metadata](#extension-metadata)
+   4. [Callback Best Practices](#callback-best-practices)
+3. [](#)
 4. [](#)
 5. [](#)
 
@@ -53,10 +57,4 @@ Several metadata attributes are provided to allow execution order to be controll
    The only time it is permitted to modify an extension's metadata is within its constructor. For example, it is perfectly permissible to customize your extension's `uses` or `needs` (even `provides`) in response to specific configuration.
 
 
-3. Extensions should 
-
-
-
-
-## Extension Callbacks
-
+### Callback Best Practices
