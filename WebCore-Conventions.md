@@ -58,3 +58,8 @@ Several metadata attributes are provided to allow execution order to be controll
 
 
 ### Callback Best Practices
+
+1. `__call__` – Wrapping WSGI middleware.
+
+   1. **Avoid WSGI middleware where possible.**  
+      There are many fine-grained hooks provided that replicate the "do work before", "capture result", and "do work after" pattern offered by middleware. There are two occasions to utilize middleware: to adapt an awesome existing package that just must be middleware, or when you must capture bubbled exceptions including their stack trace. There are better ways to "just detect an error" when using extension callbacks.
