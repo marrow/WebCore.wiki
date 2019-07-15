@@ -1,0 +1,57 @@
+# WebCore Architectural Design
+
+There are quite a number of possible approaches to web application development in Python. Luckily, some standardization has occurred, resulting in the definition of the [Web Server Gateway Interface](https://www.python.org/dev/peps/pep-3333/) (WSGI) for Python, and with this clear definition of the roles and responsibilities of web servers, and applications, the ability to define middleware which sits between the two, supplying a wide variety of functionality.
+
+As developers embraced WSGI, a problem arose. Many of these "middleware components" were, essentially, only providing some form of prepared value or API interface relating to the request, or transformation of the outbound response.  Invariably the former would end up stuffed into the WSGI environment dictionary to be later "picked up" (extracted) and used, while the latter suffered from problems (and complexity) interposing the `start_response` HTTP status code and header emitter function passed to the WSGI application, let alone the complexity of interposing a return value, **or** calls to the body writer returned by `start_response`.  No major categorical standards resulted, e.g. an agreed-upon standardized API to implement sessions, or database connectivity, or template rendering, or serialization, though the capability was there to support such standardization.
+
+As a result, each framework has developed their own incompatible mechanisms of extension and utilization of otherwise standardized components.  For example, Flask utilizes, internally, the [Jinja2 template engine](http://jinja.pocoo.org) (which makes sense, given the authors of Flask wrote that, too) and exposes, for hosted application use, a `flask.render_template` function.  Django provides the URL registry "helper" of `TemplateView.as_view(template_name="…")`, speaking its own [Django Template Language](https://docs.djangoproject.com/en/2.2/topics/templates/) (or Jinja2).  Etc.
+
+WebCore is… not particularly different, on the surface.  The difference lies in the weight of opinion and choice of default.  WebCore has none for most components.
+
+
+## Python Web App Basics: WSGI Application
+
+At the lowest level of communication exists the functional invocation interface of WSGI. _Some how_ some form of web server has accepted and parsed a request, and is prepared to ask your application for the appropriate response. To do so, it invokes your "WSGI application", a callable (e.g. function or "callable object", one having a `__call__` method) passing two arguments. This callable eventually invokes the second argument, passing the response code and list of headers to transmit back to the client, then (to keep things simple) returns the response body iterable. The most basic example:
+
+```python
+def hello(environ, start_response):
+	start_response(b"200 OK", [(b"Content-Type", b"text/plain")])
+	yield b"Hello world!"
+```
+
+This is a generator function, whose invocation results in an iterable object. You could also straight `return` an iterable, such as a list of the body chunks. I generally prefer to not whole-buffer responses before delivering anything at all to the client. It improves apparent responsiveness, and, in some cases, can mean the difference between the client getting a response, or not getting one at all, if timeout limits are reached during generation of that concrete list.
+
+
+### The WebCore Application Object
+
+Like other frameworks, WebCore features a specific and singular "entry point" for configuration and request processing: the `Application` class, representing a WSGI application.  Your WSGI application.  In your `__main__.py` you might have:
+
+```python
+from web.core import Application
+
+
+app = Application("Hi there.")
+
+
+if __name__ == '__main__':
+	app.serve('wsgiref', host='127.0.0.1', port=8080)
+```
+
+
+Now, you may notice there's not much in the way of "code", here. This is almost literally the smallest possible definition: a single line if you really try and don't mind it being ugly and non-conditional. (This form works better for hosting under environments like [uWSGI](http://projects.unbit.it/uwsgi), which need access to that application instance.) On each request, WebCore sees the string literal "Hi there." and just hands it back, as if you had a function which always returned that value instead.
+
+Let's explore exactly how that happens; **welcome to your tour.**
+
+
+
+
+
+
+
+
+
+
+
+
+
+
