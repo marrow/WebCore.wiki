@@ -86,6 +86,28 @@ The primary component of WebCore that utilizes the capabilities and functionalit
 For the rest, WebCore intentionally avoids the over-broad brush of middleware for providing smaller, less invasive components. This has had a dramatic impact on the modularity and testability of suddenly and surprisingly independent components. We will explore some of these aspects as we continue processing our hypothetical request though the code. Most applications will have the debug middleware called by the web server or bridge, which will in turn call the `application` method of the `Application` object, wrapped in a "safety net" (_post-mortem_) debugger.
 
 
+## Request Preparation
+
+Starting [on line 214](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L214) the `application` method immediately starts off by preparing the "request context", WebCore's API representation for the state of processing during a request. WebCore does not utilize thread locals, sometimes known as "superglobals", objects you can import from framework modules which magically become the "current" version of themselves during a request. We used to provide `web.core.request`, `web.core.response`, etc., today, all of these per-request variables are tracked within a single mapping object, the RequestContext. (An optional extension is provided to continue to provide these "superglobals", if _really_ needed in your own application code.)
+
+Where things get a little strange or hard-to-follow is that `Context` objects are not normal mappings, like dictionaries. They extensively utilize [Python's class-based inheritance and method resolution order](https://www.python.org/download/releases/2.3/mro/) (MRO)—including the core ability for an instance to be promoted to a new prototype class, for later construction and re-use. The more Python you learn, the more you realize the object model is pretty much [_dictionaries all the way down_](https://en.wikipedia.org/wiki/Turtles_all_the_way_down).  (At least, until you hit the lowest level C-backed objects/types or ones that declare `__slots__`, essentially "packed instances", a boost to efficiency of storage by eliminating the dynamism of dictionary backing.)
+
+There are two primary scopes currently utilized:
+
+* [**Application Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L79-L80)
+  The global state of the application, outside of any given client request. Essentially, this is the information (and APIs) that are stable between requests, populated once by WebCore extension objects on application startup.
+  
+  It is not common to access this from application code, as everything represented within will be exposed (or, at least, accessible) within the request context. Extension authors, however, will be provided this instance on application-level callbacks such as startup and shutdown. Note that the `RequestContext` attribute of the `Application` instance is the [promoted-to-class version of this cooperatively populated mapping](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L90-L92).
+  
+  A key feature to this is the ability for extensions to define, on startup, [_descriptor attributes_](https://docs.python.org/3/reference/datamodel.html#implementing-descriptors) that can be utilized during the request. Essentially, "lazy attributes", saving the need to eagerly populate those attributes on every request, regardless of use. Without the capability of "promotion to a class", descriptors would be entirely non-functional.
+
+* [**Request Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L214)
+  The request-specific state of the application, incorporating the WSGI environment, and otherwise populated by WebCore extension objects that "contribute" to this shared namespace. On each request, a new instance of the pre-built `RequestContext` object (representing the prepared application context) is instantiated, then registered extension callbacks invoked to populate.
+  
+  Attributes not overridden by an extension during the `prepare` phase that were present in the `ApplicationContext` will remain accessible, by virtue of class-based inheritance.
+
+
+
 
 
 
