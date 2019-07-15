@@ -40,7 +40,7 @@ if __name__ == '__main__':
 ```
 
 
-Now, you may notice there's not much in the way of "code", here. This is almost literally the smallest possible definition: a single line if you really try and don't mind it being ugly and non-conditional. (This form works better for hosting under environments like [uWSGI](http://projects.unbit.it/uwsgi), which need access to that application instance.) On each request, WebCore sees the string literal "Hi there." and just hands it back, as if you had a function which always returned that value instead.
+Now, you may notice there's not much in the way of "code", here. This is almost literally the smallest possible definition: a single line if you really try and don't mind it being ugly and non-conditional. (This form works better for hosting under environments like [uWSGI](http://projects.unbit.it/uwsgi), which need access to that application instance.) On each request, WebCore sees the string literal "Hi there." and just hands it back, as if you had a functional endpoint which always returned that value when invoked, instead.
 
 Let's explore exactly how that happens; **welcome to your tour.**
 
