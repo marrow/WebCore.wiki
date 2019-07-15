@@ -94,14 +94,14 @@ Where things get a little strange or hard-to-follow is that `Context` objects ar
 
 There are two primary scopes currently utilized:
 
-* [**Application Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L79-L80)
+* [**Application Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L79-L80)  
   The global state of the application, outside of any given client request. Essentially, this is the information (and APIs) that are stable between requests, populated once by WebCore extension objects on application startup.
   
   It is not common to access this from application code, as everything represented within will be exposed (or, at least, accessible) within the request context. Extension authors, however, will be provided this instance on application-level callbacks such as startup and shutdown. Note that the `RequestContext` attribute of the `Application` instance is the [promoted-to-class version of this cooperatively populated mapping](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L90-L92).
   
   A key feature to this is the ability for extensions to define, on startup, [_descriptor attributes_](https://docs.python.org/3/reference/datamodel.html#implementing-descriptors) that can be utilized during the request. Essentially, "lazy attributes", saving the need to eagerly populate those attributes on every request, regardless of use. Without the capability of "promotion to a class", descriptors would be entirely non-functional.
 
-* [**Request Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L214)
+* [**Request Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L214)  
   The request-specific state of the application, incorporating the WSGI environment, and otherwise populated by WebCore extension objects that "contribute" to this shared namespace. On each request, a new instance of the pre-built `RequestContext` object (representing the prepared application context) is instantiated, then registered extension callbacks invoked to populate.
   
   Attributes not overridden by an extension during the `prepare` phase that were present in the `ApplicationContext` will remain accessible, by virtue of class-based inheritance.
