@@ -45,10 +45,24 @@ Now, you may notice there's not much in the way of "code", here. This is almost 
 Let's explore exactly how that happens; **welcome to your tour.**
 
 
+## Request Lifecycle
 
+<!-- Insert diagram here. -->
 
+### Formulating a Request
 
+The user clicks a link or enters an address targeting one of your application's publicly accessible URLs. Their web browser ("user agent") constructs a request comprised, primarily, of the HTTP request line and collection of request headers, such as cookies, a version string for the user agent, the allowable return types, acceptable natural languages, and possibly "cache headers" if the resource has been requested in the past, etc.
 
+I'm being careful to not always refer to the user agent as a "browser", as many user agents are not graphical browsers. Spiders, some screen readers, and application API clients may speak HTTP to your application but might not have a visual user interface of any kind.
+
+An example HTTP request might be as simple as: (literally everything other than this is optional)
+
+```http
+GET / HTTP/1.1
+Host: example.com
+```
+
+The "front-end load balancer" (FELB) that is the initial responder to user requests for your application takes this request, parses the HTTP method, path, and version, parses the remaining headers, then uses this information to route the request internally. For example, the `Host` header will likely be used to look up the relevant _virtual server_ declaration. Eventually this will get directed at a "reverse proxy" (speaking HTTP to your application process), FastCGI proxy (if speaking FastCGI), uWSGI, or other.
 
 
 
