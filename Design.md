@@ -11,6 +11,39 @@ WebCore is… not particularly different, on the surface. The difference lies in
 **Note:** Links and code references to WebCore code in this document will refer to the 2.0.3 release version for the sake of consistency. Don't want the bookmarked and highlighted line numbers getting off when new versions are released!
 
 
+#### A note on terminology: MVC, MVP, MVT, oh my!
+
+For some time there has been a craze, the drive towards Model-View-Controller ("MVC") application design and separation—above all else. **Even if it makes no damn sense.** Some frameworks have pushed back against this trend, such as Django claiming to be a "model, view, template" framework.  (Where _endpoints_ are the _view_.)  WebCore, as may have been noticeable already, refers to the executable code invoked in response to an incoming request, the "endpoint".
+
+Let's break down the terms:
+
+* **Model**  
+  A lot of developers, and especially as a trap for new players, think of a model only as the _data model_, a description of the attributes relevant to a given resource. In actuality, it's everything related to that data, including most forms of manipulation, integrity, and validation. It's the _business rules_ about your data, **and** the _shape of your data_. Not just that it has a state that is a string with one of several possible values, but the code describing exactly what happens as a result of that value changing in specific ways. A classic example is that of "approving" an invoice; you set its state to `approved`. The act of doing so ought to do (or enqueue for later doing) whatever additional work is needed as a result of that change.
+  
+  As such, regardless of what you end up calling them, the endpoints are primarily there as a bridge between the external (typically HTTP) interface and that model. They translate the restricted form of incoming data (it's all just Unicode text) with the nuanced back-end, behind-the-scenes model APIs.
+
+* **View**  
+  There seems to be some competing thought about this one. Many developers think of a view and immediately their brain slides over to the template used to generate a view. More generally, a _view_ is a representation of a resource. This view may be user-centric, such as an HTML template with accompanying CSS and JS for front-end use, but representations aren't restricted to that.  JSON is a representation, the code transforming a resource (object) into that form… the view.
+  
+  This is partially why Django just tossed the term "controller" out the door entirely; their endpoints really are views, applying changes to the response directly, or indirectly through invocation of template support functions.
+
+* **Controller**  
+  
+  Seen far more often in "native app" development and front-end, true _controllers_ are objects whose existence is persistent. They continue to exist so that they may handle (with reasonable speed) events sent from the view. Classical example being "clicking a button".
+  
+  Client-side frameworks can legitimately claim use of controllers, server-side can only in very specific circumstances, such as many WebSocket integrations where the handler persists much longer.
+  
+* **Presenter**
+  
+  On the web, browsers are a bit smarter than the average puppy. They know what to do, and have predefined behaviour for clicking on many things, thus there is no need whatsoever for a discrete controller to persist for every page (one is already provided by the user agent).
+  
+  This also helps avoid the delays involved in networked round-trips; if every movement of the mouse required confirmation server-side before your cursor visually updated, and your browser only knew what you clicked on after the server got back to it to resolve the surface under your cursor, your pointing device would be rendered absolutely, frustratingly useless. (Try X11 over a 3G or 2G connection some time for a keen demonstration of this!)  It also reduces server-side overhead, as connections (and the objects involved in resolving requests) can be ephemeral and short-lived: accept, service, respond, die. This makes the web economical!
+  
+> [Back-end HTTP endpoints are Meseeks](https://en.wikipedia.org/wiki/Meeseeks_and_Destroy), to whom existence is pain, wanting nothing more than to complete their given, focused task, than cease being.
+  
+  This makes them presenters by definition.
+  
+
 ## Python Web App Basics: WSGI Application
 
 At the lowest level of communication exists the functional invocation interface of WSGI. _Some how_ some form of web server has accepted and parsed a request, and is prepared to ask your application for the appropriate response. To do so, it invokes your "WSGI application", a callable (e.g. function or "callable object", one having a `__call__` method) passing two arguments. This callable eventually invokes the second argument, passing the response code and list of headers to transmit back to the client, then (to keep things simple) returns the response body iterable. The most basic example:
