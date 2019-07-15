@@ -64,6 +64,26 @@ Host: example.com
 
 The "front-end load balancer" (FELB) that is the initial responder to user requests for your application takes this request, parses the HTTP method, path, and version, parses the remaining headers, then uses this information to route the request internally. For example, the `Host` header will likely be used to look up the relevant _virtual server_ declaration. Eventually this will get directed at a "reverse proxy" (speaking HTTP to your application process), FastCGI proxy (if speaking FastCGI), uWSGI, or other.
 
+### Invoking in Response
+
+Ultimately, the parsed HTTP headers and some aspects of the initial HTTP _request line_ are placed in a dictionary, and normalized to conform to the [WSGI specification for key naming](https://www.python.org/dev/peps/pep-3333/#environ-variables). When this task is completed (by a Python HTTP server, Python FastCGI host, uWSGI, etc.) the application object is invoked (called) passing this dictionary and a callback function to start the response.
+
+In WebCore, the [Application class](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L35) is this WSGI application, or responder. Within your own code, as can be seen in the demonstration above, you _instantiate_ `Application` and pass it your _application root_; that is, the entry point into the "endpoint hierarchy" for your application, what many other frameworks call your _controllers_ or _controller tree_. In back-end Python frameworks "controllers" are better called _presenters_ (it's MVP, **not** MVC!) as the instance itself does not persist to process events from the view it returns.
+
+Ignoring most of the configuration processes contained within the class for now, the actual _WSGI application_ callable is the `application` method. Equivalent to our trivial single-function hello example. [During initialization](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L94-L97), this, or rather, the outermost WSGI middleware layer (or the `application` method, if no middleware is utilized,) becomes the `__call__` method. The process implementing this is surprisingly simple, starting on line 94:
+
+```python
+# Handle WSGI middleware wrapping by extensions and point our __call__ at the result.
+app = self.application
+for ext in exts.signal.middleware: app = ext(context, app)
+self.__call__ = app
+```
+
+Track the "current" WSGI application callable starting with our `application` method, iterate configured extension objects which declare middleware callbacks, call them passing in the current object, updating that reference with the values returned as we go. Extensions may choose to not wrap or apply middleware (e.g. can return the original, unmodified callable) based on their own configuration or environment of execution, or may do anything any other Python WSGI middleware layer can do, such as ignore the provided inner WSGI application object and use something else entirely during the request, if it so chooses.
+
+The primary component of WebCore that utilizes the capabilities and functionality of middleware is something that is exceptionally difficult to implement any other way: the interactive debugger and uncaught exception handler. WSGI applications may explode for all sorts of reasons—including faulty framework code!—and we definitely want to be able to catch and diagnose those errors. If it were up to the core framework to handle this, then only application-generated exceptions would likely be covered, not ones internal to the framework itself, unless _very_ carefully built. Ultimately, doing such ourselves would have added greatly to the size of the codebase.
+
+For the rest, WebCore intentionally avoids the over-broad brush of middleware for providing smaller, less invasive components. This has had a dramatic impact on the modularity and testability of suddenly and surprisingly independent components. We will explore some of these aspects as we continue processing our hypothetical request though the code. Most applications will have the debug middleware called by the web server or bridge, which will in turn call the `application` method of the `Application` object, wrapped in a "safety net" (_post-mortem_) debugger.
 
 
 
