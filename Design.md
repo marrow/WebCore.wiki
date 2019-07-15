@@ -8,6 +8,8 @@ As a result, each framework has developed their own incompatible mechanisms of e
 
 WebCore is… not particularly different, on the surface.  The difference lies in the weight of opinion and choice of default.  WebCore has none for most components.
 
+**Note:** Links and code references to WebCore code in this document will refer to the 2.0.3 release version for the sake of consistency. Don't want the bookmarked and highlighted line numbers getting off when new versions are released!
+
 
 ## Python Web App Basics: WSGI Application
 
