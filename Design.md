@@ -41,7 +41,7 @@ Let's break down the terms:
   
   This also helps avoid the delays involved in networked round-trips; if every movement of the mouse required confirmation server-side before your cursor visually updated, and your browser only knew what you clicked on after the server got back to it to resolve the surface under your cursor, your pointing device would be rendered absolutely, frustratingly useless. (Try X11 over a 3G or 2G connection some time for a keen demonstration of this!)  It also reduces server-side overhead, as connections (and the objects involved in resolving requests) can be ephemeral and short-lived: accept, service, respond, die. This makes the web economical!
   
-> [Back-end HTTP endpoints are Meseeks](https://en.wikipedia.org/wiki/Meeseeks_and_Destroy), to whom existence is pain, wanting nothing more than to complete their given, focused task, than cease being.
+> [Back-end HTTP endpoints are Meseeks](https://en.wikipedia.org/wiki/Meeseeks_and_Destroy), to whom existence is pain, wanting nothing more than to complete their given, focused task, then cease being.
   
   This makes them presenters by definition.
   
