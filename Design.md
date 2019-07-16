@@ -97,7 +97,7 @@ GET / HTTP/1.1
 Host: example.com
 ```
 
-The "front-end load balancer" (FELB) that is the initial responder to user requests for your application takes this request, parses the HTTP method, path, and version, parses the remaining headers, then uses this information to route the request internally. For example, the `Host` header will likely be used to look up the relevant _virtual server_ declaration. Eventually this will get directed at a "reverse proxy" (speaking HTTP to your application process), FastCGI proxy (if speaking FastCGI), uWSGI, or other.
+The "front-end load balancer" (FELB) that is the initial responder to user requests for your application takes this request, parses the HTTP method, path, and version, parses the remaining headers, then uses this information to dispatch (or route) the request internally. For example, the `Host` header will likely be used to look up the relevant _virtual server_ declaration. Eventually this will get directed at a "reverse proxy" (speaking HTTP to your application process), FastCGI proxy (if speaking FastCGI), uWSGI, or other.
 
 ### Invoking in Response
 
