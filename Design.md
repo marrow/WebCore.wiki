@@ -21,7 +21,7 @@ Let's break down the terms:
   
   A lot of developers, and especially as a trap for new players, think of a model only as the _data model_, a description of the attributes relevant to a given resource. In actuality, it's everything related to that data, including most forms of manipulation, integrity, and validation. It's the _business rules_ about your data, **and** the _shape of your data_. Not just that it has a state that is a string with one of several possible values, but the code describing exactly what happens as a result of that value changing in specific ways. A classic example is that of "approving" an invoice; you set its state to `approved`. The act of doing so ought to do (or enqueue for later doing) whatever additional work is needed as a result of that change.
   
-  As such, regardless of what you end up calling them, the endpoints are primarily there as a bridge between the external (typically HTTP) interface and that model. They translate the restricted form of incoming data (it's all just Unicode text) with the nuanced back-end, behind-the-scenes model APIs.
+  As such, regardless of what you end up calling them, the endpoints are primarily there as a bridge between the external (typically HTTP) interface and that model. They translate the restricted form of incoming data (it's all just Unicode text) to the more nuanced back-end API specification, then present the result of that work back to the user agent in some form, even if it's just to say "It's all OK, boss."
 
 * **View**  
   
