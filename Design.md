@@ -145,10 +145,16 @@ There are two primary scopes currently utilized:
   
   Attributes not overridden by an extension during the `prepare` phase that were present in the `ApplicationContext` will remain accessible, by virtue of class-based inheritance.
 
+Other contexts are possible, including contexts completely divorced from the interface that is the web. Examples include:
 
+* **Deferred Context**  
+  A context of execution divorced from the initial request that triggered its use. Used for background task execution, possibly even in an entirely different process than processed the originating request.
 
+* **Command-Line Context**  
+  Used when processing "requests" triggered through command-line invocation.
 
-
+* **Interactive Shell Context**  
+  When invoking an interactive REPL shell the "active request" occurring during that interactive session is a _shell context_, noting that this, like the command-line context and possibly like many deferred contexts, is entirely divorced from HTTP communication.
 
 
 
