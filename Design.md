@@ -18,11 +18,13 @@ For some time there has been a craze, the drive towards Model-View-Controller ("
 Let's break down the terms:
 
 * **Model**  
+  
   A lot of developers, and especially as a trap for new players, think of a model only as the _data model_, a description of the attributes relevant to a given resource. In actuality, it's everything related to that data, including most forms of manipulation, integrity, and validation. It's the _business rules_ about your data, **and** the _shape of your data_. Not just that it has a state that is a string with one of several possible values, but the code describing exactly what happens as a result of that value changing in specific ways. A classic example is that of "approving" an invoice; you set its state to `approved`. The act of doing so ought to do (or enqueue for later doing) whatever additional work is needed as a result of that change.
   
   As such, regardless of what you end up calling them, the endpoints are primarily there as a bridge between the external (typically HTTP) interface and that model. They translate the restricted form of incoming data (it's all just Unicode text) with the nuanced back-end, behind-the-scenes model APIs.
 
 * **View**  
+  
   There seems to be some competing thought about this one. Many developers think of a view and immediately their brain slides over to the template used to generate a view. More generally, a _view_ is a representation of a resource. This view may be user-centric, such as an HTML template with accompanying CSS and JS for front-end use, but representations aren't restricted to that.  JSON is a representation, the code transforming a resource (object) into that form… the view.
   
   This is partially why Django just tossed the term "controller" out the door entirely; their endpoints really are views, applying changes to the response directly, or indirectly through invocation of template support functions.
