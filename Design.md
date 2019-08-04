@@ -41,10 +41,16 @@ Let's break down the terms:
   
   This also helps avoid the delays involved in networked round-trips; if every movement of the mouse required confirmation server-side before your cursor visually updated, and your browser only knew what you clicked on after the server got back to it to resolve the surface under your cursor, your pointing device would be rendered absolutely, frustratingly useless. (Try X11 over a 3G or 2G connection some time for a keen demonstration of this!)  It also reduces server-side overhead, as connections (and the objects involved in resolving requests) can be ephemeral and short-lived: accept, service, respond, die. This makes the web economical!
   
-> [Back-end HTTP endpoints are Meseeks](https://en.wikipedia.org/wiki/Meeseeks_and_Destroy), to whom existence is pain, wanting nothing more than to complete their given, focused task, then cease being.
+  > [Back-end HTTP endpoints are Meseeks](https://en.wikipedia.org/wiki/Meeseeks_and_Destroy), to whom existence is pain, wanting nothing more than to complete their given, focused task, then cease being.
   
   This makes them presenters by definition.
+
+* **Endpoint**
   
+  An endpoint is what WebCore refers to the object (typically a callable function or method, but static values are allowed, too) resolved by dispatch as the handler for the given request. It is the code that is passed input from the request such as query string and form body, and returns a value to be applied to the response by a view.
+  
+  It is generally best practice to ensure your endpoints are as isolated from the whole concept of HTTP as possible.  This permits easier isolated unit testing, as well as permits use as a "native Python API", possibly exposed via other mechanisms, such as via command-line script.
+
 
 ## Python Web App Basics: WSGI Application
 
