@@ -41,7 +41,7 @@ Let's break down the terms:
   
   This also helps avoid the delays involved in networked round-trips; if every movement of the mouse required confirmation server-side before your cursor visually updated, and your browser only knew what you clicked on after the server got back to it to resolve the surface under your cursor, your pointing device would be rendered absolutely, frustratingly useless. (Try X11 over a 3G or 2G connection some time for a keen demonstration of this!)  It also reduces server-side overhead, as connections (and the objects involved in resolving requests) can be ephemeral and short-lived: accept, service, respond, die. This makes the web economical!
   
-  > [Back-end HTTP endpoints are Meseeks](https://en.wikipedia.org/wiki/Meeseeks_and_Destroy), to whom existence is pain, wanting nothing more than to complete their given, focused task, then cease being.
+  > [Back-end HTTP endpoints are Meeseeks](https://en.wikipedia.org/wiki/Meeseeks_and_Destroy), to whom existence is pain, wanting nothing more than to complete their given, focused task, then cease being.
   
   This makes them presenters by definition.
 
@@ -137,6 +137,8 @@ Where things get a little strange or hard-to-follow is that `Context` objects ar
 
 At least, until you hit the lowest level C-backed objects/types or ones that declare `__slots__`—essentially "packed instances"—a boost to efficiency of storage by eliminating the dynamism of dictionary backing.
 
+### Context Scopes
+
 There are two primary scopes currently utilized:
 
 * [**Application Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L79-L80)  
@@ -161,6 +163,3 @@ Other contexts are possible, including contexts completely divorced from the int
 
 * **Interactive Shell Context**  
   When invoking an interactive REPL shell the "active request" occurring during that interactive session is a _shell context_, noting that this, like the command-line context and possibly like many deferred contexts, is entirely divorced from HTTP communication.
-
-
-
