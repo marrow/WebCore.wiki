@@ -52,6 +52,15 @@ Let's break down the terms:
   It is generally best practice to ensure your endpoints are as isolated from the whole concept of HTTP as possible.  This permits easier isolated unit testing, as well as permits use as a "native Python API", possibly exposed via other mechanisms, such as via command-line script.
 
 
+There are a few additional terms we make use of that will be important to understand:
+
+* **Ingress**
+  The "inbound" side of the request/response cycle.  Data coming in from the user agent.
+
+* **Egress**
+  The "outbound" side of the request/response cycle.  Data going out to the user agent.
+
+
 ## Python Web App Basics: WSGI Application
 
 At the lowest level of communication exists the functional invocation interface of WSGI. _Some how_ some form of web server has accepted and parsed a request, and is prepared to ask your application for the appropriate response. To do so, it invokes your "WSGI application", a callable (e.g. function or "callable object", one having a `__call__` method) passing two arguments. This callable eventually invokes the second argument, passing the response code and list of headers to transmit back to the client, then (to keep things simple) returns the response body iterable. The most basic example:
