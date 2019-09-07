@@ -1,3 +1,5 @@
+* [Design](./Design)
+
 ### GENERAL
 
 * [Unique Features](./Unique-Features)
