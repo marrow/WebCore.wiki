@@ -61,6 +61,34 @@ There are a few additional terms we make use of that will be important to unders
   The "outbound" side of the request/response cycle.  Data going out to the user agent.
 
 
+#### Contexts
+
+There are two primary scopes, or "contexts" currently utilized:
+
+* [**Application Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L79-L80)  
+  The global state of the application, outside of any given client request. Essentially, this is the information (and APIs) that are stable between requests, populated once by WebCore extension objects on application startup.
+  
+  It is not common to access this from application code, as everything represented within will be exposed (or, at least, accessible) within the request context. Extension authors, however, will be provided this instance on application-level callbacks such as startup and shutdown. Note that the `RequestContext` attribute of the `Application` instance is the [promoted-to-class version of this cooperatively populated mapping](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L90-L92).
+  
+  A key feature to this is the ability for extensions to define, on startup, [_descriptor attributes_](https://docs.python.org/3/reference/datamodel.html#implementing-descriptors) that can be utilized during the request. Essentially, "lazy attributes", saving the need to eagerly populate those attributes on every request, regardless of use. Without the capability of "promotion to a class", descriptors would be entirely non-functional.
+
+* [**Request Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L214)  
+  The request-specific state of the application, incorporating the WSGI environment, and otherwise populated by WebCore extension objects that "contribute" to this shared namespace. On each request, a new instance of the pre-built `RequestContext` object (representing the prepared application context) is instantiated, then registered extension callbacks invoked to populate.
+  
+  Attributes not overridden by an extension during the `prepare` phase that were present in the `ApplicationContext` will remain accessible, by virtue of class-based inheritance.
+
+Other contexts are possible, including contexts completely divorced from the interface that is the web. Examples include:
+
+* **Deferred Context**  
+  A context of execution divorced from the initial request that triggered its use. Used for background task execution, possibly even in an entirely different thread or process (or server) than processed the originating request.
+
+* **Command-Line Context**  
+  Used when processing "requests" triggered through command-line invocation.
+
+* **Interactive Shell Context**  
+  When invoking an interactive REPL shell the "active request" occurring during that interactive session is a _shell context_, noting that this, like the command-line context and possibly like many deferred contexts, is entirely divorced from HTTP communication.
+
+
 ## Python Web App Basics: WSGI Application
 
 At the lowest level of communication exists the functional invocation interface of WSGI. _Some how_ some form of web server has accepted and parsed a request, and is prepared to ask your application for the appropriate response. To do so, it invokes your "WSGI application", a callable (e.g. function or "callable object", one having a `__call__` method) passing two arguments. This callable eventually invokes the second argument, passing the response code and list of headers to transmit back to the client, then (to keep things simple) returns the response body iterable. The most basic example:
@@ -95,9 +123,10 @@ Now, you may notice there's not much in the way of "code", here. This is almost 
 Let's explore exactly how that happens; **welcome to your tour.**
 
 
-## Request Lifecycle
+## Request Processing Lifecycle
 
 <!-- Insert diagram here. -->
+
 
 ### Formulating a Request
 
@@ -114,6 +143,7 @@ Host: example.com
 
 The "front-end load balancer" (FELB) that is the initial responder to user requests for your application takes this request, parses the HTTP method, path, and version, parses the remaining headers, then uses this information to dispatch (or route) the request internally. For example, the `Host` header will likely be used to look up the relevant _virtual server_ declaration. Eventually this will get directed at a "reverse proxy" (speaking HTTP to your application process), FastCGI proxy (if speaking FastCGI), uWSGI, or other.
 
+
 ### Invoking in Response
 
 Ultimately, the parsed HTTP headers and some aspects of the initial HTTP _request line_ are placed in a dictionary, and normalized to conform to the [WSGI specification for key naming](https://www.python.org/dev/peps/pep-3333/#environ-variables). When this task is completed (by a Python HTTP server, Python FastCGI host, uWSGI, etc.) the application object is invoked (called) passing this dictionary and a callback function to start the response.
@@ -129,46 +159,61 @@ for ext in exts.signal.middleware: app = ext(context, app)
 self.__call__ = app
 ```
 
-Track the "current" WSGI application callable starting with our `application` method, iterate configured extension objects which declare middleware callbacks, call them passing in the current object, updating that reference with the values returned as we go. Extensions may choose to not wrap or apply middleware (e.g. can return the original, unmodified callable) based on their own configuration or environment of execution, or may do anything any other Python WSGI middleware layer can do, such as ignore the provided inner WSGI application object and use something else entirely during the request, if it so chooses.
+Track the "current" WSGI application callable starting with our `application` method, iterate configured extension objects which declare middleware callbacks, call them passing in the current object, updating that reference with the values returned as we go. Extensions may choose to not wrap or apply middleware (e.g. can return the original, possibly unmodified callable) based on their own configuration or environment of execution, or may do anything any other Python WSGI middleware layer can do, such as ignore the provided inner WSGI application object and use something else entirely during the request, if it so chooses.
 
 The primary component of WebCore that utilizes the capabilities and functionality of middleware is something that is exceptionally difficult to implement any other way: the **interactive debugger** and **uncaught exception handler**. WSGI applications may explode for all sorts of reasons—_including faulty framework code!_—and we definitely want to be able to catch and diagnose those errors. If it were up to the core framework to handle this, then only application-generated exceptions would likely be covered, not ones internal to the framework itself, unless _very_ carefully built. Ultimately, doing such ourselves would have added greatly to the size and complexity of the codebase.
 
 For the rest, WebCore intentionally avoids the over-broad brush of middleware for providing smaller, less invasive components. This has had a dramatic impact on the modularity and testability of suddenly and surprisingly independent components. We will explore some of these aspects as we continue processing our hypothetical request though the code. Most applications will have the debug middleware called by the web server or bridge, which will in turn call the `application` method of the `Application` object, wrapped in a "safety net" (_post-mortem_) debugger.
 
 
-## Request Preparation
+### 1. Preparation
 
-Starting [on line 214](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L214) the `application` method immediately starts off by preparing the "request context", WebCore's API representation for the state of processing during a request. WebCore does not utilize thread locals, sometimes known as "superglobals", objects you can import from framework modules which magically become the "current" version of themselves during a request. We don't use this mechanism any more, as the difficulties involved in use outside of the context of a request, and when you have multiple applications you wish to host within one process, should be easy to imagine.
+Starting [on line 214](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L214) the `application` method immediately starts off by preparing the "request context", WebCore API's representation for the state of processing during a request. WebCore does not utilize thread locals, sometimes known as "superglobals", objects you can import from framework modules which magically become the "current" version of themselves during a request. We don't use this mechanism any more, as the difficulties involved in use outside of the context of a request (e.g. concurrent.futures), and when you have multiple applications you wish to host within one process, should be easy to imagine.
 
-We used to provide `web.core.request`, `web.core.response`, etc., today, all of these per-request variables are tracked within a single mapping object, the RequestContext instance for the current request. (An optional extension is provided to continue to provide these "superglobals", if _really_ needed in your own application code. No shame if it's a real need! We just prefer to avoid it to keep things simpler and more directly obvious.)
+We used to provide `web.core.request`, `web.core.response`, etc., today, all of these per-request variables are tracked within a single mapping object, the RequestContext instance for the current request. An optional extension is provided to continue to provide these "superglobals", if _really_ needed in your own application code. No shame if it's a real need! We just prefer to avoid it to keep things simpler and more directly obvious.
 
-Where things get a little strange or hard-to-follow is that `Context` objects are not normal mappings, like dictionaries, but are attribute access dictionaries that extensively exploit [Python's class-based inheritance and method resolution order](https://www.python.org/download/releases/2.3/mro/) (MRO)—including the core ability for an instance to be promoted to a new prototype class, for later construction and re-use. The more Python you learn, the more you realize the object model is pretty much [_dictionaries all the way down_](https://en.wikipedia.org/wiki/Turtles_all_the_way_down).
+Where things get a little strange or hard-to-follow is that `Context` objects are not normal mappings, like dictionaries, but are _attribute access dictionaries_ that extensively exploit [Python's class-based inheritance and method resolution order](https://www.python.org/download/releases/2.3/mro/) (MRO)—providing the core ability for an instance to be promoted to a new class, for later instantiation and re-use. The purpose of promotion to a class is not just to exploit inheritance, but also to make use of Python's expressive [_(data) descriptor protocol_](https://docs.python.org/3/howto/descriptor.html) for attributes contributed by extensions.  (Simple example: "lazily loaded" or otherwise "calculated" values.)
 
-At least, until you hit the lowest level C-backed objects/types or ones that declare `__slots__`—essentially "packed instances"—a boost to efficiency of storage by eliminating the dynamism of dictionary backing.
+The more Python you learn, the more you realize the object model is pretty much [_dictionaries all the way down_](https://en.wikipedia.org/wiki/Turtles_all_the_way_down). At least, until you hit the lowest level C-backed objects/types or ones that declare `__slots__`—essentially "packed instances"—a boost to efficiency of storage by eliminating the dynamism of dictionary backing.
 
-### Context Scopes
 
-There are two primary scopes currently utilized:
+### 2. Dispatch
 
-* [**Application Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L79-L80)  
-  The global state of the application, outside of any given client request. Essentially, this is the information (and APIs) that are stable between requests, populated once by WebCore extension objects on application startup.
-  
-  It is not common to access this from application code, as everything represented within will be exposed (or, at least, accessible) within the request context. Extension authors, however, will be provided this instance on application-level callbacks such as startup and shutdown. Note that the `RequestContext` attribute of the `Application` instance is the [promoted-to-class version of this cooperatively populated mapping](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L90-L92).
-  
-  A key feature to this is the ability for extensions to define, on startup, [_descriptor attributes_](https://docs.python.org/3/reference/datamodel.html#implementing-descriptors) that can be utilized during the request. Essentially, "lazy attributes", saving the need to eagerly populate those attributes on every request, regardless of use. Without the capability of "promotion to a class", descriptors would be entirely non-functional.
+After all extensions with a `prepare` callback have been executed, in the appropriate order based on their declared dependencies, the bulk of the operation can begin.
 
-* [**Request Context**](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L214)  
-  The request-specific state of the application, incorporating the WSGI environment, and otherwise populated by WebCore extension objects that "contribute" to this shared namespace. On each request, a new instance of the pre-built `RequestContext` object (representing the prepared application context) is instantiated, then registered extension callbacks invoked to populate.
-  
-  Attributes not overridden by an extension during the `prepare` phase that were present in the `ApplicationContext` will remain accessible, by virtue of class-based inheritance.
+https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L220
 
-Other contexts are possible, including contexts completely divorced from the interface that is the web. Examples include:
 
-* **Deferred Context**  
-  A context of execution divorced from the initial request that triggered its use. Used for background task execution, possibly even in an entirely different process than processed the originating request.
+### 3. Mutation (Argument Collection)
 
-* **Command-Line Context**  
-  Used when processing "requests" triggered through command-line invocation.
+https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L177
 
-* **Interactive Shell Context**  
-  When invoking an interactive REPL shell the "active request" occurring during that interactive session is a _shell context_, noting that this, like the command-line context and possibly like many deferred contexts, is entirely divorced from HTTP communication.
+
+### 4. Invocation
+
+https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L193
+
+
+### 5. Result Transformation
+
+https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L199
+
+
+### 5. View Application
+
+https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L244
+
+
+### 7. Request/Response Cycle Cleanup
+
+https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L257
+
+
+### 8. Response Streaming
+
+https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L267
+
+
+### 9. Post-Response Activity
+
+https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L263
