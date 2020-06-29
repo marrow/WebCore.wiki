@@ -1,1 +1,2 @@
-WebCore and its associated documentation are Copyright © 2006-2020 Alice Bevan-McGregor and contributors. For the full text of the license please see the `LICENSE.txt` file accompanying this project.
+WebCore and its associated documentation are Copyright © 2006-2020 Alice Bevan-McGregor and contributors.  
+For the full text of the license please see the `LICENSE.txt` file accompanying this project.
