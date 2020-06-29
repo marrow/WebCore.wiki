@@ -10,5 +10,4 @@
 
 ### PROTOCOLS AND INTEROPERABILITY
 
-* [Portable Code Guide](./Portable-Code-Guide)
 * [Dispatch Protocol](./Dispatch-Protocol)
