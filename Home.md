@@ -8,10 +8,3 @@ Welcome to the WebCore wiki! This is a convienent location to provide individual
 * [Tutorial](./Tutorial)
 
 * [Upgrading from WebCore 1](./Upgrading-from-WebCore-1)
-
-
-## Protocols and Interoperability
-
-* [Portable Code Guide](./Portable-Code-Guide)
-
-* [Dispatch Protocol](./Dispatch-Protocol)
