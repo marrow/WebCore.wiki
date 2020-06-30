@@ -1,4 +1,4 @@
-* [Design](./Design)
+* [Architectural Design](./Architectural-Design)
 * [Minimum Python Version](./Minimum-Python-Version)
 
 ### GENERAL
