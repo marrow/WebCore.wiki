@@ -86,7 +86,7 @@ Other contexts are possible, including contexts completely divorced from the int
 * **Interactive Shell Context**  
   When invoking an interactive REPL shell the "active request" occurring during that interactive session is a _shell context_, noting that this, like the command-line context and possibly like many deferred contexts, is entirely divorced from HTTP communication.
 
-* **Debugger Context**
+* **Debugger Context**  
   In the event of an interactive debugging session caused by an uncaught exception, or by explicit request for a web-based REPL, a "debugger context" may be constructed.
 
 
