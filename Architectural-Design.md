@@ -1,5 +1,3 @@
-# WebCore Architectural Design
-
 There are quite a number of possible approaches to web application development in Python. Luckily, some standardization has occurred, resulting in the definition of the [Web Server Gateway Interface](https://www.python.org/dev/peps/pep-3333/) (WSGI) for Python, and with this clear definition of the roles and responsibilities of web servers, and applications, the ability to define middleware which sits between the two, supplying a wide variety of functionality.
 
 As developers embraced WSGI, a problem arose. Many of these "middleware components" were, essentially, only providing some form of prepared value or API interface relating to the request, or transformation of the outbound response.  Invariably the former would end up stuffed into the WSGI environment dictionary to be later "picked up" (extracted) and used, while the latter suffered from problems (and complexity) interposing the `start_response` HTTP status code and header emitter function passed to the WSGI application, let alone the complexity of interposing a return value, **or** calls to the body writer returned by `start_response`.  No major categorical standards resulted, e.g. an agreed-upon standardized API to implement sessions, or database connectivity, or template rendering, or serialization, though the capability was there to support such standardization.
@@ -11,7 +9,7 @@ WebCore is… not particularly different, on the surface. The difference lies in
 **Note:** Links and code references to WebCore code in this document will refer to the 2.0.3 release version for the sake of consistency. Don't want the bookmarked and highlighted line numbers getting off when new versions are released!
 
 
-#### A note on terminology: MVC, MVP, MVT, oh my!
+### A note on terminology: MVC, MVP, MVT, oh my!
 
 For some time there has been a craze, the drive towards Model-View-Controller ("MVC") application design and separation—above all else. **Even if it makes no damn sense.** Some frameworks have pushed back against this trend, such as Django claiming to be a "model, view, template" framework.  (Where _endpoints_ are the _view_.)  WebCore, as may have been noticeable already, refers to the executable code invoked in response to an incoming request, the "endpoint".
 
@@ -61,7 +59,7 @@ There are a few additional terms we make use of that will be important to unders
   The "outbound" side of the request/response cycle.  Data going out to the user agent.
 
 
-#### Contexts
+### Contexts
 
 There are two primary scopes, or "contexts" currently utilized:
 
@@ -102,7 +100,7 @@ def hello(environ, start_response):
 This is a generator function, whose invocation results in an iterable object. You could also straight `return` an iterable, such as a list of the body chunks. I generally prefer to not whole-buffer responses before delivering anything at all to the client. It improves apparent responsiveness, and, in some cases, can mean the difference between the client getting a response, or not getting one at all, if timeout limits are reached during generation of that concrete list.
 
 
-### The WebCore Application Object
+## The WebCore Application Object
 
 Like other frameworks, WebCore features a specific and singular "entry point" for configuration and request processing: the `Application` class, representing a WSGI application.  Your WSGI application.  In your `__main__.py` you might have:
 
@@ -128,7 +126,7 @@ Let's explore exactly how that happens; **welcome to your tour.**
 <!-- Insert diagram here. -->
 
 
-### Formulating a Request
+## Formulating a Request
 
 The user clicks a link or enters an address targeting one of your application's publicly accessible URLs. Their web browser ("user agent") constructs a request comprised, primarily, of the HTTP request line and collection of request headers, such as cookies, a version string for the user agent, the allowable return types, acceptable natural languages, and possibly "cache headers" if the resource has been requested in the past, etc.
 
@@ -144,7 +142,7 @@ Host: example.com
 The "front-end load balancer" (FELB) that is the initial responder to user requests for your application takes this request, parses the HTTP method, path, and version, parses the remaining headers, then uses this information to dispatch (or route) the request internally. For example, the `Host` header will likely be used to look up the relevant _virtual server_ declaration. Eventually this will get directed at a "reverse proxy" (speaking HTTP to your application process), FastCGI proxy (if speaking FastCGI), uWSGI, or other.
 
 
-### Invoking in Response
+## Invoking in Response
 
 Ultimately, the parsed HTTP headers and some aspects of the initial HTTP _request line_ are placed in a dictionary, and normalized to conform to the [WSGI specification for key naming](https://www.python.org/dev/peps/pep-3333/#environ-variables). When this task is completed (by a Python HTTP server, Python FastCGI host, uWSGI, etc.) the application object is invoked (called) passing this dictionary and a callback function to start the response.
 
@@ -166,7 +164,7 @@ The primary component of WebCore that utilizes the capabilities and functionalit
 For the rest, WebCore intentionally avoids the over-broad brush of middleware for providing smaller, less invasive components. This has had a dramatic impact on the modularity and testability of suddenly and surprisingly independent components. We will explore some of these aspects as we continue processing our hypothetical request though the code. Most applications will have the debug middleware called by the web server or bridge, which will in turn call the `application` method of the `Application` object, wrapped in a "safety net" (_post-mortem_) debugger.
 
 
-### 1. Preparation
+## 1. Preparation
 
 Starting [on line 214](https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L214) the `application` method immediately starts off by preparing the "request context", WebCore API's representation for the state of processing during a request. WebCore does not utilize thread locals, sometimes known as "superglobals", objects you can import from framework modules which magically become the "current" version of themselves during a request. We don't use this mechanism any more, as the difficulties involved in use outside of the context of a request (e.g. concurrent.futures), and when you have multiple applications you wish to host within one process, should be easy to imagine.
 
@@ -177,43 +175,43 @@ Where things get a little strange or hard-to-follow is that `Context` objects ar
 The more Python you learn, the more you realize the object model is pretty much [_dictionaries all the way down_](https://en.wikipedia.org/wiki/Turtles_all_the_way_down). At least, until you hit the lowest level C-backed objects/types or ones that declare `__slots__`—essentially "packed instances"—a boost to efficiency of storage by eliminating the dynamism of dictionary backing.
 
 
-### 2. Dispatch
+## 2. Dispatch
 
 After all extensions with a `prepare` callback have been executed, in the appropriate order based on their declared dependencies, the bulk of the operation can begin.
 
 https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L220
 
 
-### 3. Mutation (Argument Collection)
+## 3. Mutation (Argument Collection)
 
 https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L177
 
 
-### 4. Invocation
+## 4. Invocation
 
 https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L193
 
 
-### 5. Result Transformation
+## 5. Result Transformation
 
 https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L199
 
 
-### 5. View Application
+## 5. View Application
 
 https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L244
 
 
-### 7. Request/Response Cycle Cleanup
+## 7. Request/Response Cycle Cleanup
 
 https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L257
 
 
-### 8. Response Streaming
+## 8. Response Streaming
 
 https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L267
 
 
-### 9. Post-Response Activity
+## 9. Post-Response Activity
 
 https://github.com/marrow/WebCore/blob/2.0.3/web/core/application.py?ts=4#L263
