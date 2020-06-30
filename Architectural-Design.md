@@ -45,7 +45,7 @@ Let's break down the terms:
 
 * **Endpoint**
   
-  An endpoint is what WebCore refers to the object (typically a callable function or method, but static values are allowed, too) resolved by dispatch as the handler for the given request. It is the code that is passed input from the request such as query string and form body, and returns a value to be applied to the response by a view.
+  An endpoint is what WebCore refers to the object (typically a callable function or method, but static values are allowed, too) resolved by dispatch as the handler for the given request. It is the code that is passed input from the request such as query string and form body as gathered by extension `collect` callbacks, and returns a value to be applied to the response by a type-associated view. Such views may then additionally utilize `Accept` header negotiation to determine specific serialization.
   
   It is generally best practice to ensure your endpoints are as isolated from the whole concept of HTTP as possible.  This permits easier isolated unit testing, as well as permits use as a "native Python API", possibly exposed via other mechanisms, such as via command-line script.
 
@@ -85,6 +85,9 @@ Other contexts are possible, including contexts completely divorced from the int
 
 * **Interactive Shell Context**  
   When invoking an interactive REPL shell the "active request" occurring during that interactive session is a _shell context_, noting that this, like the command-line context and possibly like many deferred contexts, is entirely divorced from HTTP communication.
+
+* **Debugger Context**
+  In the event of an interactive debugging session caused by an uncaught exception, or by explicit request for a web-based REPL, a "debugger context" may be constructed.
 
 
 ## Python Web App Basics: WSGI Application
