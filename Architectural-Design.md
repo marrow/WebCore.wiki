@@ -92,7 +92,7 @@ Other contexts are possible, including contexts completely divorced from the int
 
 ## Python Web App Basics: WSGI Application
 
-At the lowest level of communication exists the functional invocation interface of WSGI. _Some how_ some form of web server has accepted and parsed a request, and is prepared to ask your application for the appropriate response. To do so, it invokes your "WSGI application", a callable (e.g. function or "callable object", one having a `__call__` method) passing two arguments. This callable eventually invokes the second argument, passing the response code and list of headers to transmit back to the client, then (to keep things simple) returns the response body iterable. The most basic example:
+At the lowest level of communication exists the functional invocation interface of [WSGI](https://www.python.org/dev/peps/pep-3333/). _Some how_ some form of web server has accepted and parsed a request, and is prepared to ask your application for the appropriate response. To do so, it invokes your "WSGI application", a callable (e.g. function or "callable object", one having a `__call__` method) passing two arguments. This callable eventually invokes the second argument, passing the response code and list of headers to transmit back to the client, then (to keep things simple) returns the response body iterable. The most basic example:
 
 ```python
 def hello(environ, start_response):
