@@ -1,3 +1,13 @@
+These are issues that have arisen and been discussed, collected together and polished up for collective benefit. Almost a "frequently asked questions", but more problem-driven.
+
+
+## Contents
+
+1. [The data coming in appears missing or mangled.](#the-data-coming-in-appears-missing-or-mangled)
+
+
+---
+
 ## The data coming in appears missing or mangled.
 
 A common pattern when processing large amounts of data is to "glob" all keyword arguments into a [dictionary](https://docs.python.org/3/library/stdtypes.html#mapping-types-dict) for processing within the endpoint.  Useful when describing an entire explicit form through argument list definition may be tedious or excessive, or you are utilizing a third-party tool for form processing and just need "all of the submitted data at once" to process.
