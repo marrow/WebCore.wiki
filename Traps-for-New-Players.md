@@ -46,7 +46,7 @@ This is all a very long-winded way of approaching while explaining the how and t
 
 #### Dictionary Iteration TL;DR
 
-> [Python dictionaries](https://docs.python.org/3/tutorial/datastructures.html#dictionaries) are not JavaScript objects which permit simultaneous attribute-based and index-dereferenced access. Do not iterate attributes via `dir()`, iterate the dictionary itself.
+> [Python dictionaries](https://docs.python.org/3/tutorial/datastructures.html#dictionaries) are not JavaScript objects which permit simultaneous attribute-based and index-dereferenced access. Do not iterate attributes via `dir()`, iterate the dictionary itself, similar to the difference between [`for…in`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...in) and [`for…of`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of).
 
 ```python
 def endpoint(**data):
