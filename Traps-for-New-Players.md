@@ -10,7 +10,7 @@ These are issues that have arisen and been discussed, collected together and pol
 
 ## The data coming in appears missing or mangled.
 
-A common pattern when processing large amounts of data is to "glob" all keyword arguments into a [dictionary](https://docs.python.org/3/library/stdtypes.html#mapping-types-dict) for processing within the endpoint.  Useful when describing an entire explicit form through argument list definition may be tedious or excessive, or you are utilizing a third-party tool for form processing and just need "all of the submitted data at once" to process.
+A common pattern when processing large amounts of data is to "glob" all keyword arguments into a [dictionary](https://docs.python.org/3/library/stdtypes.html#mapping-types-dict) for processing within the endpoint.  This can be a useful shortcut when describing an entire form structure using an argument list specification is tedious or excessive, when you truly accept an unrestricted potential set of key-value pairs, or for when you are utilizing a third-party tool for form processing and just need "all of the submitted data at once" to process.
 
 The pattern in its simplest functional form appears as:
 
