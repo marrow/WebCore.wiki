@@ -62,7 +62,7 @@ def endpoint(**data):
 		...  # Do something with the key and value.
 ```
 
-As a side-effect of being iterable, you may pass a dictionary to the constructor of other iterable container types such as `list(data)`, `tuple(data)`, or `set(data)`, in order to get a list, tuple, or literal set of the keys, as appropriate.
+As a side-effect of being iterable, you may pass a dictionary to the constructor of other iterable container types such as `list(data)`, `tuple(data)`, or `set(data)`, in order to get a list, tuple, or literal set of the keys, as appropriate, or passed to any function or method expecting an iterable.
 
 
 
