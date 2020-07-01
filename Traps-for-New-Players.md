@@ -3,7 +3,7 @@ These are issues that have arisen and been discussed, collected together and pol
 
 ## Contents
 
-1. [The data coming in appears missing or mangled.](#the-data-coming-in-appears-missing-or-mangled)
+1. [The data coming in appears missing or mangled.](#the-data-coming-in-appears-missing-or-mangled) [TL;DR](#dictionary-iteration-tldr)
 
 
 ---
