@@ -57,7 +57,7 @@ for key, value in some_dictionary.items():
     ...
 ```
 
-Use of `obj` as a temporary variable, actually containing a dictionary, is a common warning sign. As a side-effect of being iterable, you may pass a dictionary to the constructor of other iterable container types such as `list(some_dictionary.items)`, `tuple(some_dictionary.items)`, or `set(some_dictionary.items)`, in order to get a list, tuple, or literal set of the keys, as appropriate.
+Use of `obj` as a temporary variable name, actually containing a dictionary, is a common warning sign. As a side-effect of being iterable, you may pass a dictionary to the constructor of other iterable container types such as `list(some_dictionary.items)`, `tuple(some_dictionary.items)`, or `set(some_dictionary.items)`, in order to get a list, tuple, or literal set of the keys, as appropriate.
 
 
 
