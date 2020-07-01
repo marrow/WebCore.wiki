@@ -5,6 +5,8 @@ These are issues that have arisen and been discussed, collected together and pol
 
 1. [The data coming in appears missing or mangled.](#the-data-coming-in-appears-missing-or-mangled) [TL;DR](#dictionary-iteration-tldr)
 
+2. [The extension system is difficult to follow and understand, making input processing difficult.](#the-extension-system-is-difficult-to-follow-and-understand-making-input-processing-difficult)
+
 
 ---
 
@@ -64,6 +66,72 @@ def endpoint(**data):
 
 As a side-effect of being iterable, you may pass a dictionary to the constructor of other iterable container types such as `list(data)`, `tuple(data)`, or `set(data)`, in order to get a list, tuple, or literal set of the keys, as appropriate, or passed to any function or method expecting an iterable.
 
+
+
+## The extension system is difficult to follow and understand, making input processing difficult.
+
+> The logic for validating and preprocessing inputs is spread across multiple extensions.
+
+Yes, this is by design, however they are all organized into a singular module. Not every application requires the [context be added to pure functional endpoints](https://github.com/marrow/WebCore/blob/develop/web/ext/args.py#L140), esp. if you are using the [thread-local superglobal](https://github.com/marrow/WebCore/blob/develop/web/ext/local.py#L20) to access it instead.  Ricers may wish to disable the [`ValidateArgumentsExtension`](https://github.com/marrow/WebCore/blob/develop/web/ext/args.py#L95) since the preparatory [`getcallargs` invocation](https://github.com/marrow/WebCore/blob/develop/web/ext/args.py#L124) is expensive. Don't want [unprocessed path elements used as priority positional arguments](https://github.com/marrow/WebCore/blob/develop/web/ext/args.py#L164), don't include `RemainderArgsExtension`.
+
+> Some extensions are loaded by default and must be overridden to be disabled.
+
+The sum total of the [extension configuration during startup](https://github.com/marrow/WebCore/blob/develop/web/core/application.py#L115-L133):
+
+```python
+# We really need this to be there.
+if 'extensions' not in config: config['extensions'] = list()
+
+if not any(isinstance(ext, BaseExtension) for ext in config['extensions']):
+	# Always make sure the BaseExtension is present since request/response objects are handy.
+	config['extensions'].insert(0, BaseExtension())
+
+if not any(isinstance(ext, arguments.ArgumentExtension) for ext in config['extensions']):
+	# Prepare a default set of argument mutators.
+	config['extensions'].extend([
+			arguments.ValidateArgumentsExtension(),
+			arguments.ContextArgsExtension(),
+			arguments.RemainderArgsExtension(),
+			arguments.QueryStringArgsExtension(),
+			arguments.FormEncodedKwargsExtension(),
+			arguments.JSONKwargsExtension(),
+		])
+
+config['extensions'].append(self)  # Allow the application object itself to register callbacks.
+```
+
+Broken down, if there is no `BaseExtension` already configured and included in the set of extensions passed in, instantiate one with default configuration:
+
+```python
+if not any(isinstance(ext, BaseExtension) for ext in config['extensions']):
+	# Always make sure the BaseExtension is present since request/response objects are handy.
+	config['extensions'].insert(0, BaseExtension())
+```
+
+Then, check for the existence of _any_ `ArgumentExtension` subclass within the already configured set of extensions; there will be none except those explicitly configured by the application utilizing the framework:
+
+```python
+if not any(isinstance(ext, arguments.ArgumentExtension) for ext in config['extensions']):
+```
+
+Only if there aren't any already configured, will the default set be loaded, with default configurations.  Override any input data processing behavior, WebCore steps back and trusts your take on it.  In the upcoming WebCore 3 `next` branch, things get more… lazy?  In that the application object declares "needs" flags, and WebCore will work out the extension graph needed to fulfill the declared requirements.
+
+
+### For example the ArgumentExtension must be overridden…
+
+If you simply wish to contribute additional datasources, your extension does not need to subclass `ArgumentExtension` and trigger that conditional. You can cohabit without exclusion trivially. This can be accomplished without even writing a dedicated, discrete "extension".  Instead, you can subclass `Application` and add any extension callback methods you wish there, which is an excellent choice for any truly application-specific and non-reusable processes.
+
+
+### Dependency execution ordering is also specifiable, but distributed across the ext files via dependency lists.
+
+In WebCore 2 the `needs`, `uses`, `provides` "feature flags" are only used for sorting—via Tarjan "strongly connected component" sorting—not automatic inclusion. WebCore 3 extends this; declaring a need or extension as the string name of that extension will enable the extension if not otherwise configured, and able to do so.
+
+
+### …it's difficult to understand what is going on and when.
+
+Highly recommend [PUDB](https://pypi.org/project/pudb/) or [WDB](https://github.com/Kozea/wdb#readme) step debugging.  Being familiar with a step debugger is an empowering experience, and lets you REPL any line of execution at will and literally walk through the code statement by statement as it processes to see what's happening.
+
+WDB additionally lets you do this remotely.  I also use PUDB with Pytest for interactive debugging of test failures via [pytest-pudb](https://pypi.org/project/pytest-pudb/).
 
 
 ---
