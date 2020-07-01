@@ -50,7 +50,12 @@ for key in some_dictionary:
     some_dictionary[key]
 ```
 
-Additionally there is a [`.keys()`](https://docs.python.org/3/library/stdtypes.html#dict.keys) method returning an iterable [_view_](https://docs.python.org/3/library/stdtypes.html#dict-views) upon those keys, but simple iteration is usually optimal 95% of the time.  See also: [`.values()`](https://docs.python.org/3/library/stdtypes.html#dict.values) and [`.items()`](https://docs.python.org/3/library/stdtypes.html#dict.items) for iterating the values themselves, or the combined set as a series of 2-tuples.
+Additionally there is a [`.keys()`](https://docs.python.org/3/library/stdtypes.html#dict.keys) method returning an iterable [_view_](https://docs.python.org/3/library/stdtypes.html#dict-views) upon those keys, but simple iteration is usually optimal 95% of the time.  See also: [`.values()`](https://docs.python.org/3/library/stdtypes.html#dict.values) and [`.items()`](https://docs.python.org/3/library/stdtypes.html#dict.items) for iterating the values themselves, or the combined set as a series of 2-tuples:
+
+```python
+for key, value in some_dictionary.items():
+    ...
+```
 
 Use of `obj` as a temporary variable, actually containing a dictionary, is a common warning sign.
 
