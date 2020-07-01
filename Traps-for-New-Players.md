@@ -24,7 +24,7 @@ This will collect all (named) _keyword arguments_ into a dictionary, see the [ex
 
 #### Dictionary Interactions
 
-The common trap comes from a frequent misunderstanding as to how to interact with [dictionaries](https://docs.python.org/3/tutorial/datastructures.html#dictionaries) (and [mappings](https://docs.python.org/3/library/stdtypes.html#typesmapping) more generally) in Python, especially for developers coming from languages such as JavaScript where there is essentially no differentiation between an _object_ (in relation to method of access) and a _dictionary_ or _mapping_. Use of `obj` as a temporary variable name, actually containing a dictionary, is a common warning sign. This can lead to an attempt to utilize object introspection and manipulation tools against a vastly different fundamental type:
+The common trap comes from a frequent misunderstanding as to how to interact with dictionaries (and [mappings](https://docs.python.org/3/library/stdtypes.html#typesmapping) more generally) in Python, especially for developers coming from languages such as JavaScript where there is essentially no differentiation between an _object_ (in relation to method of access) and a _dictionary_ or _mapping_. Use of `obj` as a temporary variable name, actually containing a dictionary, is a common warning sign. This can lead to an attempt to utilize object introspection and manipulation tools against a vastly different fundamental type:
 
 ```python
 def endpoint(**data):
@@ -45,6 +45,8 @@ This is all a very long-winded way of approaching while explaining the how and t
 
 
 #### Dictionary Iteration TL;DR
+
+> [Python dictionaries](https://docs.python.org/3/tutorial/datastructures.html#dictionaries) are not JavaScript objects which permit simultaneous attribute-based and index-dereferenced access.
 
 ```python
 def endpoint(**data):
