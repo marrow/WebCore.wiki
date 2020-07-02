@@ -7,6 +7,8 @@ These are issues that have arisen and been discussed, collected together and pol
 
 2. [The extension system is difficult to follow and understand, making input processing difficult.](#the-extension-system-is-difficult-to-follow-and-understand-making-input-processing-difficult)
 
+3. [View logic appears hard-coded within WebCore and was confusing to understand and extend.](#view-logic-and-error-page-representations-appear-hard-coded-within-webcore-and-was-confusing-to-understand-and-extend)
+
 
 ---
 
@@ -132,6 +134,52 @@ In WebCore 2 the `needs`, `uses`, `provides` "feature flags" are only used for s
 Highly recommend [PUDB](https://pypi.org/project/pudb/) or [WDB](https://github.com/Kozea/wdb#readme) step debugging.  Being familiar with a step debugger is an empowering experience, and lets you REPL any line of execution at will and literally walk through the code statement by statement as it processes to see what's happening.
 
 WDB additionally lets you do this remotely.  I also use PUDB with Pytest for interactive debugging of test failures via [pytest-pudb](https://pypi.org/project/pytest-pudb/).
+
+
+
+## View logic and error page representations appear hard-coded within WebCore and was confusing to understand and extend.
+
+> The processing of context.view._map prevents overriding context.response serialization.  
+> For example, `HTTPException` inherits `webob.Response` and is therefore not differentiable in the serialization handler selection.
+
+This possibly sounds like an unusual requirement or [XY](http://xyproblem.info) problem?
+
+Returning an [`HTTPException`](https://docs.pylonsproject.org/projects/webob/en/stable/reference.html#exceptions) subclass is _intended_ to operate identically to returning a "full" / "custom" [`Response`](https://docs.pylonsproject.org/projects/webob/en/stable/reference.html#response) instance, as that's what it is, a response. (It's [literally a subclass](https://github.com/Pylons/webob/blob/master/src/webob/exc.py#L235).)
+
+Returning from an endpoint is the _non-exceptional_ way of making use of these tools for _expected_ states.  I.e. return an `HTTPNotFound` instance if this state is expected, raise it if it's surprising or exceptional that this is the case, or possibly in situations where you need to escape multiple levels of stack. This is discouraged over improved code structure to make that unnecessary.
+
+It helps to convey intent / surprise.  Additionally, since these are used for non-normal responses (non-200), most of the time the response code will be caught by a front-end load balancer and [internally directed at an appropriate "attractive" error page](http://nginx.org/en/docs/http/ngx_http_core_module.html#error_page), rather than having the returned response used bare.  Reference any 404 or 500 on Google services for examples.
+
+<details><summary>Sample <code>nginx.conf</code> Directives</summary>
+
+```
+error_page 404 /404.html;
+error_page 500 502 503 504 /50x.html;
+
+# More complex and interesting arrangements are possible.
+# Please reference the documentation, linked above.
+```
+</details>
+
+Without a FELB, this type of exceptional status → page/secondary request mapping is accomplishable using [WSGI middleware](https://docs.pylonsproject.org/projects/pylons-webframework/en/latest/modules/middleware.html#pylons.middleware.StatusCodeRedirect). A FELB is recommended, for this, and to optimize delivery of static assets.
+
+
+### Where it happens…
+
+The view mapping is a "multi-dict". The framework [looks up the list of possible views from the mapping of views](https://github.com/marrow/WebCore/blob/76377606c3ca8f6dc259998ed13156979efbf4a9/web/core/view.py#L99) keyed on the literal type (class) of the object returned by the endpoint.  Essentially and almost literally:
+
+```python
+yield from available_views[type(result)]
+```
+
+Except using `.getall()` to avoid `dict`-compatibility with single-value mappings.  (We actually **do** want all possibilities for that key, not just the first.)  This "short-circuits" because it doesn't require expensive iterative `isinstance()` calls to validate.  `type()`, look up, done.
+
+The fallback requires iterating all registered views, `isinstance(result, candidate_view_type)` them to see if it might work, yielding only those that match. This covers the cases for "abstract" classes and such, where `isinstance()` is supported, but nothing will ever be an actual subclass or instance of it, nor will anything ever have a `type()` of that abstract class.
+
+
+### …difficulty understanding which handler will be called when.
+
+The `_map` can be probed and examined; its operation should be quite straight-forward, even if this pattern seems unusual or new.  It's based entirely on a) the `type()` of the value you return, if possible, and b) which view (keys) match the `isinstance()` test, to cover abstract cases, subclasses, etc.
 
 
 ---
