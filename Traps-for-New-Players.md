@@ -194,7 +194,7 @@ class FrobozzCoFribulator(Application):
 		context.view.register(Fribulator, self.render_frib)
 	
 	def render_frib(self, context:Context, result:Fribulator) -> bool:
-		context.response.body = "This is a Fribulator™ by FrobozzCo."
+		context.response.body = f"This is a {result.__class__.__name__}™ by FrobozzCo."
 		return True
 ```
 
