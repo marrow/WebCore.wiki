@@ -190,10 +190,10 @@ You can create a full custom extension to contain these, however, for views and 
 
 ```python
 class FrobozzCoFribulator(Application):
-	def start(self, context):
+	def start(self, context:Context) -> None:
 		context.view.register(Fribulator, self.render_frib)
 	
-	def render_frib(self, context, result):
+	def render_frib(self, context:Context, result:Fribulator) -> bool:
 		context.response.body = "This is a Fribulator™ by FrobozzCo."
 		return True
 ```
