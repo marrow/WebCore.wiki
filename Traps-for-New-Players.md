@@ -184,7 +184,7 @@ The `_map` can be probed and examined; its operation should be quite straight-fo
 
 ### Extending WebCore Views
 
-Endpoints are the _handlers_ for a given _dispatched_ URI, usually to retrieve or manipulate a _resource_ identified by that URI. They are generally intended to return the _resource_ they represent, or for more RPC-like APIs, the result of the RPC call.  It is thus _**highly** encouraged_ to either define standard serialization protocol methods on your resource classes ("models", such as `__json__` or `__html__`) or to register custom views which can _apply_ your model to the response.
+Endpoints are the _handlers_ for a given _dispatched_ URI, usually to retrieve or manipulate a _resource_ identified by that URI. They are generally intended to return (_present_) the _resource_ they represent, or for more RPC-like APIs, the result of the RPC call.  It is thus _**highly** encouraged_ to either define standard serialization protocol methods on your resource classes ("models", such as `__json__` or `__html__`) or to register custom views which can _apply_ your model to the response.
 
 You can create a full custom extension to contain these, however, for views and other extension functionality that are application-specific, a shortcut is provided.  Instead of using web.core:Application and directly instantiating it, you can subclass it and attach extension callback methods to it directly, then use your customized subclass.  For example:
 
