@@ -198,6 +198,7 @@ class FrobozzCoFribulator(Application):
 		return True
 ```
 
+Even if Fribulator is a subclass of another type with a registered view, registering the subclass specifically should utilize the "short circuit" for direct lookup, and not match the superclass' view.
 
 ---
 
