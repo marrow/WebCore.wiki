@@ -1,4 +1,4 @@
-The minimum Python version required for Marrow projects, including WebCore, has been bumped to Python 3.6, released December 23, 2016.  Three years old (and two or three minor versions) should be plenty of support window.
+The minimum Python version required for Marrow projects, including WebCore, has been bumped to Python 3.6, released December 23, 2016.
 
 Reason as to why everything's been bumped up to 3.6: we have begun utilizing some of the features introduced in that version and prior Python 3 versions extensively, such as literal string interpolation / format strings.  The benefits / things to keep in mind for 3.6 include:
 
