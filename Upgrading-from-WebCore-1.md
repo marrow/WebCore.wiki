@@ -22,3 +22,7 @@ WebCore no longer depends on a generic template engine support interface. Recomm
 
 Currently WebCore contains no internal support for loading from a configuration file, and Paste is dead. WebCore offers a replacement for both configuration and pluggable command-line interface in the [web.command](https://github.com/marrow/web.command#readme) package, giving you a `web` shell command analogous to `paster`.
 
+
+## Isolated Imports
+
+The WebOb exception classes which represent HTTP response status codes that are also WSGI applications usable as responses have had their aliases removed from WebCore. Import them from their true location: `from webob.exc import HTTPNotFound, ...`
