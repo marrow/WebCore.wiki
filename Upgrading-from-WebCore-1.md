@@ -25,4 +25,8 @@ Currently WebCore contains no internal support for loading from a configuration 
 
 ## Isolated Imports
 
-The WebOb exception classes which represent HTTP response status codes that are also WSGI applications usable as responses have had their aliases removed from WebCore. Import them from their true location: `from webob.exc import HTTPNotFound, ...`
+The WebOb exception classes which represent HTTP response status codes that are also WSGI applications usable as responses have had their aliases removed from WebCore. Import them from their true location:
+
+```python
+from webob.exc import HTTPNotFound, ...
+```
